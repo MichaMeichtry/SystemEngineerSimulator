@@ -130,6 +130,7 @@ GameObject:
   - component: {fileID: 343261860}
   - component: {fileID: 343261859}
   - component: {fileID: 343261861}
+  - component: {fileID: 343261862}
   m_Layer: 0
   m_Name: XR Origin
   m_TagString: Untagged
@@ -187,6 +188,22 @@ MonoBehaviour:
       m_Calls: []
   m_PlanePrefab: {fileID: 1795951721533356770, guid: 6fb959268d2095948b12c2749cdcc2d3, type: 3}
   m_DetectionMode: 1
+--- !u!114 &343261862
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 343261858}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fa17d122634046b4a8e23048891fafc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.XR.ARFoundation::UnityEngine.XR.ARFoundation.ARRaycastManager
+  <trackablesChanged>k__BackingField:
+    m_PersistentCalls:
+      m_Calls: []
+  m_RaycastPrefab: {fileID: 0}
 --- !u!1 &635983351
 GameObject:
   m_ObjectHideFlags: 0
@@ -625,6 +642,52 @@ MonoBehaviour:
     m_VarianceClampScale: 0.9
     m_ContrastAdaptiveSharpening: 0
   m_Version: 2
+--- !u!1 &811426940
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 811426941}
+  - component: {fileID: 811426942}
+  m_Layer: 0
+  m_Name: PlacementController
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &811426941
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 811426940}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0, y: -0, z: -0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &811426942
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 811426940}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 710a50a2801ed2c4db0cd72b475d2d3a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlaceOnPlane
+  prefabToPlace: {fileID: 5645418746570599728, guid: 6e689bd68e706344988fccce8a1064de, type: 3}
+  raycastManager: {fileID: 343261862}
 --- !u!1 &1774093157
 GameObject:
   m_ObjectHideFlags: 0
@@ -692,3 +755,4 @@ SceneRoots:
   - {fileID: 699444828}
   - {fileID: 1774093160}
   - {fileID: 343261860}
+  - {fileID: 811426941}
