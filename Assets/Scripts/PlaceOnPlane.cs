@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.XR.ARFoundation;
@@ -8,21 +9,28 @@ public class PlaceOnPlane : MonoBehaviour
 {
     [SerializeField] private GameObject prefabToPlace;
     [SerializeField] private ARRaycastManager raycastManager;
+    [SerializeField] private RectTransform[] blockedAreas;
+    [SerializeField] private SelectedDevice selectedDevice;
+    [SerializeField] private TMP_Text messageLabel;
 
     private static readonly List<ARRaycastHit> hits = new List<ARRaycastHit>();
     private GameObject placedObject;
 
     private void Update()
     {
-        Touchscreen touchscreen = Touchscreen.current;
-        if (touchscreen == null) return;
-        if (!touchscreen.primaryTouch.press.wasPressedThisFrame) return;
+        Pointer pointer = Pointer.current;
+        if (pointer == null) return;
+        if (!pointer.press.wasPressedThisFrame) return;
 
-        Vector2 touchPosition = touchscreen.primaryTouch.position.ReadValue();
+        Vector2 touchPosition = pointer.position.ReadValue();
+        if (IsOverBlockedArea(touchPosition)) return;
+        if (TryHandleRackTap(touchPosition)) return;
 
-        if (raycastManager.Raycast(touchPosition, hits, TrackableType.PlaneWithinPolygon))
+        TrackableType types = TrackableType.PlaneWithinPolygon | TrackableType.FeaturePoint;
+
+        if (raycastManager.Raycast(touchPosition, hits, types))
         {
-            Pose hitPose = hits[0].pose;
+            Pose hitPose = ChooseHitPose();
             Quaternion rotation = GetRotationFacingCamera(hitPose.position);
 
             if (placedObject == null)
@@ -34,6 +42,52 @@ public class PlaceOnPlane : MonoBehaviour
                 placedObject.transform.SetPositionAndRotation(hitPose.position, rotation);
             }
         }
+    }
+
+    private bool TryHandleRackTap(Vector2 screenPoint)
+    {
+        Ray ray = Camera.main.ScreenPointToRay(screenPoint);
+        if (!Physics.Raycast(ray, out RaycastHit hit)) return false;
+
+        Rack rack = hit.collider.GetComponentInParent<Rack>();
+        if (rack == null) return false;
+
+        RackUnit unit = hit.collider.GetComponent<RackUnit>();
+        if (unit != null)
+        {
+            rack.TryInstall(unit.Index, selectedDevice.Current, out string message);
+            messageLabel.text = message;
+        }
+
+        return true;
+    }
+
+    private bool IsOverBlockedArea(Vector2 screenPoint)
+    {
+        foreach (RectTransform area in blockedAreas)
+        {
+            if (area == null) continue;
+
+            if (RectTransformUtility.RectangleContainsScreenPoint(area, screenPoint, null))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private Pose ChooseHitPose()
+    {
+        foreach (ARRaycastHit hit in hits)
+        {
+            if ((hit.hitType & TrackableType.PlaneWithinPolygon) != 0)
+            {
+                return hit.pose;
+            }
+        }
+
+        return hits[0].pose;
     }
 
     private Quaternion GetRotationFacingCamera(Vector3 position)
