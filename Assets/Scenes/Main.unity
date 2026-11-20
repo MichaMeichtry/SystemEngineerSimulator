@@ -817,6 +817,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlaceOnPlane
   prefabToPlace: {fileID: 6058640967028458163, guid: fef5b179e0cf15c479ebe53bf769e30f, type: 3}
   raycastManager: {fileID: 343261862}
+  blockedAreas:
+  - {fileID: 529435607}
+  - {fileID: 1252655174}
 --- !u!1 &1166881972
 GameObject:
   m_ObjectHideFlags: 0
@@ -870,7 +873,7 @@ MonoBehaviour:
   m_ScaleFactor: 1
   m_ReferenceResolution: {x: 1080, y: 1920}
   m_ScreenMatchMode: 0
-  m_MatchWidthOrHeight: 0.5
+  m_MatchWidthOrHeight: 0
   m_PhysicalUnit: 3
   m_FallbackScreenDPI: 96
   m_DefaultSpriteDPI: 96

@@ -8,6 +8,7 @@ public class PlaceOnPlane : MonoBehaviour
 {
     [SerializeField] private GameObject prefabToPlace;
     [SerializeField] private ARRaycastManager raycastManager;
+    [SerializeField] private RectTransform[] blockedAreas;
 
     private static readonly List<ARRaycastHit> hits = new List<ARRaycastHit>();
     private GameObject placedObject;
@@ -19,6 +20,8 @@ public class PlaceOnPlane : MonoBehaviour
         if (!touchscreen.primaryTouch.press.wasPressedThisFrame) return;
 
         Vector2 touchPosition = touchscreen.primaryTouch.position.ReadValue();
+        if (IsOverBlockedArea(touchPosition)) return;
+
         TrackableType types = TrackableType.PlaneWithinPolygon | TrackableType.FeaturePoint;
 
         if (raycastManager.Raycast(touchPosition, hits, types))
@@ -35,6 +38,21 @@ public class PlaceOnPlane : MonoBehaviour
                 placedObject.transform.SetPositionAndRotation(hitPose.position, rotation);
             }
         }
+    }
+
+    private bool IsOverBlockedArea(Vector2 screenPoint)
+    {
+        foreach (RectTransform area in blockedAreas)
+        {
+            if (area == null) continue;
+
+            if (RectTransformUtility.RectangleContainsScreenPoint(area, screenPoint, null))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private Pose ChooseHitPose()
