@@ -686,7 +686,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 710a50a2801ed2c4db0cd72b475d2d3a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlaceOnPlane
-  prefabToPlace: {fileID: 5645418746570599728, guid: 6e689bd68e706344988fccce8a1064de, type: 3}
+  prefabToPlace: {fileID: 6058640967028458163, guid: fef5b179e0cf15c479ebe53bf769e30f, type: 3}
   raycastManager: {fileID: 343261862}
 --- !u!1 &1774093157
 GameObject:
