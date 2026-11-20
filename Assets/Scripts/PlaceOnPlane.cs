@@ -19,10 +19,11 @@ public class PlaceOnPlane : MonoBehaviour
         if (!touchscreen.primaryTouch.press.wasPressedThisFrame) return;
 
         Vector2 touchPosition = touchscreen.primaryTouch.position.ReadValue();
+        TrackableType types = TrackableType.PlaneWithinPolygon | TrackableType.FeaturePoint;
 
-        if (raycastManager.Raycast(touchPosition, hits, TrackableType.PlaneWithinPolygon))
+        if (raycastManager.Raycast(touchPosition, hits, types))
         {
-            Pose hitPose = hits[0].pose;
+            Pose hitPose = ChooseHitPose();
             Quaternion rotation = GetRotationFacingCamera(hitPose.position);
 
             if (placedObject == null)
@@ -34,6 +35,19 @@ public class PlaceOnPlane : MonoBehaviour
                 placedObject.transform.SetPositionAndRotation(hitPose.position, rotation);
             }
         }
+    }
+
+    private Pose ChooseHitPose()
+    {
+        foreach (ARRaycastHit hit in hits)
+        {
+            if ((hit.hitType & TrackableType.PlaneWithinPolygon) != 0)
+            {
+                return hit.pose;
+            }
+        }
+
+        return hits[0].pose;
     }
 
     private Quaternion GetRotationFacingCamera(Vector3 position)

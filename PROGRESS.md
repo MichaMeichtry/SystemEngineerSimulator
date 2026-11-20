@@ -1,0 +1,36 @@
+# Progress log - System Engineer Simulator AR
+
+Module 65-51 Interactive Technologies, HES-SO School of Management (Sierre).
+Android AR phone app built with Unity 6 (6000.6.9f1), AR Foundation and ARCore.
+Idea: a virtual 12U server rack appears on a real surface and the player installs devices in it.
+
+## Milestones
+
+| Milestone | Result | Target | Status | Evidence |
+|---|---|---|---|---|
+| M0 Pipeline | Test cube runs as an Android app and in AR on two phones | 20 Nov | Done (19 Nov) | - |
+| M1 Rack placement | Tap a surface and the 12U rack with numbered units appears, facing the player | 27 Nov | Done (20 Nov) | [M1 video](Docs/Videos/M1_rack_placement.mp4) |
+| M2 Slot demo | Pick a device from a list and place it in a free slot, wrong height is rejected | 4 Dec | In progress | - |
+| M3 Screwing | 4 screw taps and power on | 8 Dec | Planned | - |
+| M4 First order | One complete order with mistakes counter (stage 1 done) | 11 Dec | Planned | - |
+| M5 Storage wall | Pick the device at a storage wall, install it in the rack | 18 Dec | Planned | - |
+| M6 Polish and build | Sound, lighting, UI cleanup, stable APK | 23 Dec | Planned | - |
+| M7 Deliverables | Video, presentation, demo, final APK | 30 Dec - 4 Jan | Planned | - |
+
+## Log
+
+### 2026-11-20 - M1 Rack placement
+- Tap on a detected surface places a 12U rack, which turns to face the player.
+- The rack is built from a prefab with a script that creates 12 numbered units (U1 to U12): occupied units are gray boxes, free units are green panels.
+- Numbers are 3D text (TextMeshPro).
+- Tested on a Samsung Galaxy Note (SM-N986B).
+- Known limits: plain or glossy tables are detected poorly, floors work better. The rack can drift slightly while the phone refines its tracking.
+
+### 2026-11-19 - M0 Pipeline
+- Android build with Build and Run over USB works on a Samsung and a Google Pixel.
+- AR scene with AR Foundation and ARCore works on both phones.
+- Fixed a missing camera image (yellow screen) by adding the AR Background Renderer Feature to the URP renderer of the Mobile quality level.
+- Plane detection (horizontal) with a visible plane overlay works.
+
+## Next
+- M2: device data (ScriptableObjects), device list on screen, slot check on tap.
