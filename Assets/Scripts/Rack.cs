@@ -139,10 +139,10 @@ public class Rack : MonoBehaviour
         installed.Data = device;
         installed.BottomIndex = bottomIndex;
 
-        // Label on the front of the box. It is a child of the rack, not of the box,
+        // Label is a child of the container (not the box), so the box scale does not stretch the text.
         // so the box scale does not stretch the text.
         GameObject labelObject = new GameObject("DeviceLabel_" + device.model);
-        labelObject.transform.SetParent(transform, false);
+        labelObject.transform.SetParent(container.transform, false);
         labelObject.transform.localPosition = new Vector3(0f, centerY, DeviceDepth * 0.5f + 0.002f);
         labelObject.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
 
@@ -157,7 +157,6 @@ public class Rack : MonoBehaviour
         label.alignment = TextAlignmentOptions.Center;
         label.textWrappingMode = TextWrappingModes.NoWrap;
         label.color = GetLabelColor(device.color);
-        installed.Label = labelObject;
     }
 
     private static Color GetLabelColor(Color background)
