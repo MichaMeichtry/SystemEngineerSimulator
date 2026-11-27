@@ -5,4 +5,5 @@ public class InstalledDevice : MonoBehaviour
 {
     public DeviceData Data { get; set; }
     public int BottomIndex { get; set; }
+    public GameObject Label { get; set; }
 }

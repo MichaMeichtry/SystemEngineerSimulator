@@ -13,9 +13,6 @@ public class Rack : MonoBehaviour
     [SerializeField] private float baseHeight = 0.02f;
     [SerializeField] private float labelFontSize = 0.3f;
     [SerializeField] private float deviceLabelFontSize = 0.25f;
-    [SerializeField]
-    private bool[] occupiedUnits =
-        { true, true, false, false, true, false, false, false, false, true, false, false };
 
     private bool[] occupied;
     private GameObject[] unitObjects;
@@ -27,7 +24,7 @@ public class Rack : MonoBehaviour
 
         for (int i = 0; i < UnitCount; i++)
         {
-            occupied[i] = i < occupiedUnits.Length && occupiedUnits[i];
+            occupied[i] = false;
 
             GameObject unit = GameObject.CreatePrimitive(PrimitiveType.Cube);
             unit.name = "Unit_" + (i + 1);
@@ -80,6 +77,25 @@ public class Rack : MonoBehaviour
         return true;
     }
 
+    public void Remove(InstalledDevice device, out string message)
+    {
+        DeviceData data = device.Data;
+        int bottomIndex = device.BottomIndex;
+        int topIndex = Mathf.Min(bottomIndex + data.heightInUnits - 1, UnitCount - 1);
+
+        for (int i = bottomIndex; i <= topIndex; i++)
+        {
+            occupied[i] = false;
+            unitObjects[i].SetActive(true);   // free panel comes back
+            UpdateUnitVisual(i);
+        }
+
+        Destroy(device.transform.parent.gameObject);
+
+        message = data.model + " removed from U" + (bottomIndex + 1)
+            + (topIndex > bottomIndex ? " to U" + (topIndex + 1) : "");
+    }
+
     private float GetUnitCenterY(int index)
     {
         return baseHeight + (index + 0.5f) * UnitHeight;
@@ -104,10 +120,14 @@ public class Rack : MonoBehaviour
         float centerY = baseHeight + (bottomIndex + height * 0.5f) * UnitHeight;
         float boxHeight = height * UnitHeight - UnitHeight * 0.1f;
 
+        // Container for box and label, so both are removed together
+        GameObject container = new GameObject("Device_" + device.model);
+        container.transform.SetParent(transform, false);
+
         // One colored box that spans all units of the device
         GameObject box = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        box.name = "Device_" + device.model;
-        box.transform.SetParent(transform, false);
+        box.name = "Box";
+        box.transform.SetParent(container.transform, false);
         box.transform.localPosition = new Vector3(0f, centerY, 0f);
         box.transform.localScale = new Vector3(DeviceWidth, boxHeight, DeviceDepth);
 
@@ -137,6 +157,7 @@ public class Rack : MonoBehaviour
         label.alignment = TextAlignmentOptions.Center;
         label.textWrappingMode = TextWrappingModes.NoWrap;
         label.color = GetLabelColor(device.color);
+        installed.Label = labelObject;
     }
 
     private static Color GetLabelColor(Color background)
