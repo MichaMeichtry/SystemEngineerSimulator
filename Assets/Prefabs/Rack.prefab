@@ -161,7 +161,6 @@ MonoBehaviour:
   freeMaterial: {fileID: 2100000, guid: 8d2193fb6b0bf1343900ac14960a6c73, type: 2}
   occupiedMaterial: {fileID: 2100000, guid: b948ce2e8ca38d3438e74043c0e784e2, type: 2}
   baseHeight: 0.02
-  occupiedUnits: 010100000100000000010000y
 --- !u!1 &8875780613240756093
 GameObject:
   m_ObjectHideFlags: 0

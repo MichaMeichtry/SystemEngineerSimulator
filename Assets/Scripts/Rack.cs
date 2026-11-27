@@ -13,9 +13,6 @@ public class Rack : MonoBehaviour
     [SerializeField] private float baseHeight = 0.02f;
     [SerializeField] private float labelFontSize = 0.3f;
     [SerializeField] private float deviceLabelFontSize = 0.25f;
-    [SerializeField]
-    private bool[] occupiedUnits =
-        { true, true, false, false, true, false, false, false, false, true, false, false };
 
     private bool[] occupied;
     private GameObject[] unitObjects;
@@ -27,7 +24,8 @@ public class Rack : MonoBehaviour
 
         for (int i = 0; i < UnitCount; i++)
         {
-            occupied[i] = i < occupiedUnits.Length && occupiedUnits[i];
+            // The rack starts empty.
+            occupied[i] = false;
 
             GameObject unit = GameObject.CreatePrimitive(PrimitiveType.Cube);
             unit.name = "Unit_" + (i + 1);
@@ -78,6 +76,31 @@ public class Rack : MonoBehaviour
         message = device.model + " installed at U" + (bottomIndex + 1)
             + (topIndex > bottomIndex ? " to U" + (topIndex + 1) : "");
         return true;
+    }
+
+    public void Remove(InstalledDevice device, out string message)
+    {
+        DeviceData data = device.Data;
+        int bottomIndex = device.BottomIndex;
+        int topIndex = Mathf.Min(bottomIndex + data.heightInUnits - 1, UnitCount - 1);
+
+        for (int i = bottomIndex; i <= topIndex; i++)
+        {
+            occupied[i] = false;
+            // Bring back the free panel that was hidden when the device was installed.
+            unitObjects[i].SetActive(true);
+            UpdateUnitVisual(i);
+        }
+
+        if (device.Label != null)
+        {
+            Destroy(device.Label);
+        }
+
+        Destroy(device.gameObject);
+
+        message = data.model + " removed from U" + (bottomIndex + 1)
+            + (topIndex > bottomIndex ? " to U" + (topIndex + 1) : "");
     }
 
     private float GetUnitCenterY(int index)
@@ -137,6 +160,8 @@ public class Rack : MonoBehaviour
         label.alignment = TextAlignmentOptions.Center;
         label.textWrappingMode = TextWrappingModes.NoWrap;
         label.color = GetLabelColor(device.color);
+
+        installed.Label = labelObject;
     }
 
     private static Color GetLabelColor(Color background)

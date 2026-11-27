@@ -19,6 +19,14 @@ Idea: a virtual 12U server rack appears on a real surface and the player install
 
 ## Log
 
+### 2026-11-27 - Remove devices, empty rack
+
+- The rack now starts empty: the preset occupied units (U1, U2, U5, U10) are gone.
+- Long press (0.6 s) on an installed device opens a dialog "Remove ... from U..?" with Remove and Cancel.
+- Remove frees the units again (green panels come back), so a new device can be installed there.
+- A short tap on a device still shows its info. Moving the finger during the press cancels it.
+- The dialog builds its own UI at runtime on the existing canvas, no scene changes were needed.
+
 ### 2026-11-20 - M2 Slot demo
 
 - Devices are data assets (ScriptableObjects) with model, type and height in rack units. Five test devices from 1U to 4U.

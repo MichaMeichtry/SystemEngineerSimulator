@@ -12,14 +12,37 @@ public class PlaceOnPlane : MonoBehaviour
     [SerializeField] private RectTransform[] blockedAreas;
     [SerializeField] private SelectedDevice selectedDevice;
     [SerializeField] private TMP_Text messageLabel;
+    [SerializeField] private float longPressSeconds = 0.6f;
+    [SerializeField] private float longPressMaxMovePixels = 40f;
 
     private static readonly List<ARRaycastHit> hits = new List<ARRaycastHit>();
     private GameObject placedObject;
+    private ConfirmDialog confirmDialog;
+
+    // Device the finger is currently held on (for long press to remove)
+    private InstalledDevice holdDevice;
+    private Rack holdRack;
+    private float holdStartTime;
+    private Vector2 holdStartPosition;
 
     private void Update()
     {
         Pointer pointer = Pointer.current;
         if (pointer == null) return;
+
+        // While the dialog is open, the world does not react to taps.
+        if (confirmDialog != null && confirmDialog.IsOpen)
+        {
+            holdDevice = null;
+            return;
+        }
+
+        if (holdDevice != null)
+        {
+            UpdateHold(pointer);
+            return;
+        }
+
         if (!pointer.press.wasPressedThisFrame) return;
 
         Vector2 touchPosition = pointer.position.ReadValue();
@@ -66,10 +89,60 @@ public class PlaceOnPlane : MonoBehaviour
             DeviceData data = installed.Data;
             int top = installed.BottomIndex + data.heightInUnits;
             messageLabel.text = data.model + " (" + data.deviceType + ") at U" + (installed.BottomIndex + 1)
-                + (data.heightInUnits > 1 ? " to U" + top : "");
+                + (data.heightInUnits > 1 ? " to U" + top : "") + "\nHold to remove";
+
+            holdDevice = installed;
+            holdRack = rack;
+            holdStartTime = Time.time;
+            holdStartPosition = screenPoint;
         }
 
         return true;
+    }
+
+    private void UpdateHold(Pointer pointer)
+    {
+        if (holdDevice == null || !pointer.press.isPressed)
+        {
+            // Released early (or the device is gone): it was just a tap.
+            holdDevice = null;
+            return;
+        }
+
+        if (Vector2.Distance(pointer.position.ReadValue(), holdStartPosition) > longPressMaxMovePixels)
+        {
+            // Finger moved away, treat it as a cancelled press.
+            holdDevice = null;
+            return;
+        }
+
+        if (Time.time - holdStartTime < longPressSeconds) return;
+
+        InstalledDevice device = holdDevice;
+        Rack rack = holdRack;
+        holdDevice = null;
+        AskToRemove(rack, device);
+    }
+
+    private void AskToRemove(Rack rack, InstalledDevice device)
+    {
+        if (confirmDialog == null)
+        {
+            Canvas canvas = messageLabel.canvas.rootCanvas;
+            confirmDialog = ConfirmDialog.Create(canvas);
+        }
+
+        DeviceData data = device.Data;
+        int top = device.BottomIndex + data.heightInUnits;
+        string question = "Remove <b>" + data.model + "</b> from U" + (device.BottomIndex + 1)
+            + (data.heightInUnits > 1 ? " to U" + top : "") + "?";
+
+        confirmDialog.Show(question, "Remove", () =>
+        {
+            if (device == null) return;
+            rack.Remove(device, out string message);
+            messageLabel.text = message;
+        });
     }
 
     private bool IsOverBlockedArea(Vector2 screenPoint)
