@@ -5,11 +5,14 @@ public class Rack : MonoBehaviour
 {
     private const int UnitCount = 12;
     private const float UnitHeight = 0.04445f;
+    private const float DeviceWidth = 0.46f;
+    private const float DeviceDepth = 0.25f;
 
     [SerializeField] private Material freeMaterial;
     [SerializeField] private Material occupiedMaterial;
     [SerializeField] private float baseHeight = 0.02f;
     [SerializeField] private float labelFontSize = 0.3f;
+    [SerializeField] private float deviceLabelFontSize = 0.25f;
     [SerializeField]
     private bool[] occupiedUnits =
         { true, true, false, false, true, false, false, false, false, true, false, false };
@@ -66,8 +69,11 @@ public class Rack : MonoBehaviour
         for (int i = bottomIndex; i <= topIndex; i++)
         {
             occupied[i] = true;
-            UpdateUnitVisual(i);
+            // The free panel is replaced by one box for the whole device.
+            unitObjects[i].SetActive(false);
         }
+
+        CreateDevice(bottomIndex, device);
 
         message = device.model + " installed at U" + (bottomIndex + 1)
             + (topIndex > bottomIndex ? " to U" + (topIndex + 1) : "");
@@ -84,12 +90,60 @@ public class Rack : MonoBehaviour
         bool isOccupied = occupied[index];
         GameObject unit = unitObjects[index];
 
-        float depth = isOccupied ? 0.25f : 0.02f;
+        float depth = isOccupied ? DeviceDepth : 0.02f;
         float z = isOccupied ? 0f : 0.12f;
 
         unit.transform.localPosition = new Vector3(0f, GetUnitCenterY(index), z);
-        unit.transform.localScale = new Vector3(0.46f, UnitHeight * 0.9f, depth);
+        unit.transform.localScale = new Vector3(DeviceWidth, UnitHeight * 0.9f, depth);
         unit.GetComponent<Renderer>().sharedMaterial = isOccupied ? occupiedMaterial : freeMaterial;
+    }
+
+    private void CreateDevice(int bottomIndex, DeviceData device)
+    {
+        int height = device.heightInUnits;
+        float centerY = baseHeight + (bottomIndex + height * 0.5f) * UnitHeight;
+        float boxHeight = height * UnitHeight - UnitHeight * 0.1f;
+
+        // One colored box that spans all units of the device
+        GameObject box = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        box.name = "Device_" + device.model;
+        box.transform.SetParent(transform, false);
+        box.transform.localPosition = new Vector3(0f, centerY, 0f);
+        box.transform.localScale = new Vector3(DeviceWidth, boxHeight, DeviceDepth);
+
+        Renderer boxRenderer = box.GetComponent<Renderer>();
+        boxRenderer.sharedMaterial = occupiedMaterial;
+        boxRenderer.material.color = device.color;
+
+        InstalledDevice installed = box.AddComponent<InstalledDevice>();
+        installed.Data = device;
+        installed.BottomIndex = bottomIndex;
+
+        // Label on the front of the box. It is a child of the rack, not of the box,
+        // so the box scale does not stretch the text.
+        GameObject labelObject = new GameObject("DeviceLabel_" + device.model);
+        labelObject.transform.SetParent(transform, false);
+        labelObject.transform.localPosition = new Vector3(0f, centerY, DeviceDepth * 0.5f + 0.002f);
+        labelObject.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
+
+        TextMeshPro label = labelObject.AddComponent<TextMeshPro>();
+        label.text = height > 1
+            ? "<b>" + device.model + "</b>\n<size=70%>" + device.deviceType + " - " + height + "U</size>"
+            : "<b>" + device.model + "</b>";
+        label.rectTransform.sizeDelta = new Vector2(DeviceWidth * 0.9f, boxHeight * 0.9f);
+        label.enableAutoSizing = true;
+        label.fontSizeMin = 0.05f;
+        label.fontSizeMax = deviceLabelFontSize;
+        label.alignment = TextAlignmentOptions.Center;
+        label.textWrappingMode = TextWrappingModes.NoWrap;
+        label.color = GetLabelColor(device.color);
+    }
+
+    private static Color GetLabelColor(Color background)
+    {
+        // Dark text on light colors, white text on dark colors
+        float brightness = 0.299f * background.r + 0.587f * background.g + 0.114f * background.b;
+        return brightness > 0.6f ? Color.black : Color.white;
     }
 
     private void CreateLabel(int unitNumber, float y)

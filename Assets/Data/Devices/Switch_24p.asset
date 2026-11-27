@@ -15,3 +15,4 @@ MonoBehaviour:
   model: Switch 24p
   deviceType: Switch
   heightInUnits: 1
+  color: {r: 0.14901961, g: 0.6, b: 0.54901963, a: 1}

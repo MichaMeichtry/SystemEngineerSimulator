@@ -15,3 +15,4 @@ MonoBehaviour:
   model: Storage ST-4
   deviceType: Storage
   heightInUnits: 4
+  color: {r: 0.9019608, g: 0.54901963, b: 0.101960786, a: 1}

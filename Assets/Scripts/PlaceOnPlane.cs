@@ -57,6 +57,16 @@ public class PlaceOnPlane : MonoBehaviour
         {
             rack.TryInstall(unit.Index, selectedDevice.Current, out string message);
             messageLabel.text = message;
+            return true;
+        }
+
+        InstalledDevice installed = hit.collider.GetComponent<InstalledDevice>();
+        if (installed != null)
+        {
+            DeviceData data = installed.Data;
+            int top = installed.BottomIndex + data.heightInUnits;
+            messageLabel.text = data.model + " (" + data.deviceType + ") at U" + (installed.BottomIndex + 1)
+                + (data.heightInUnits > 1 ? " to U" + top : "");
         }
 
         return true;
