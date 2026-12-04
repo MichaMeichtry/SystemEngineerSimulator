@@ -234,7 +234,8 @@ public class PlaceOnPlane : MonoBehaviour
     {
         foreach (RectTransform area in blockedAreas)
         {
-            if (area == null) continue;
+            // A hidden element must not block taps.
+            if (area == null || !area.gameObject.activeInHierarchy) continue;
 
             if (RectTransformUtility.RectangleContainsScreenPoint(area, screenPoint, null))
             {
