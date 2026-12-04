@@ -69,7 +69,19 @@ public class PlaceOnPlane : MonoBehaviour
     private bool TryHandleRackTap(Vector2 screenPoint)
     {
         Ray ray = Camera.main.ScreenPointToRay(screenPoint);
-        if (!Physics.Raycast(ray, out RaycastHit hit)) return false;
+        if (!TryGetGameHit(ray, out RaycastHit hit)) return false;
+
+        // Storage wall: tapping a box selects that device.
+        StorageBox box = hit.collider.GetComponent<StorageBox>();
+        if (box != null)
+        {
+            selectedDevice.Select(box.Data);
+            messageLabel.text = box.Data.model + " taken from storage. Tap a free unit";
+            return true;
+        }
+
+        // A tap on a shelf must not move the rack.
+        if (hit.collider.GetComponentInParent<StorageWall>() != null) return true;
 
         Rack rack = hit.collider.GetComponentInParent<Rack>();
         if (rack == null) return false;
@@ -109,6 +121,28 @@ public class PlaceOnPlane : MonoBehaviour
         }
 
         return true;
+    }
+
+    // Finds the nearest part of the rack or storage wall under the finger.
+    // Detected AR planes also have colliders: they are skipped so they cannot block a tap.
+    private bool TryGetGameHit(Ray ray, out RaycastHit nearest)
+    {
+        nearest = default;
+        float nearestDistance = float.MaxValue;
+
+        foreach (RaycastHit hit in Physics.RaycastAll(ray))
+        {
+            bool isGamePart = hit.collider.GetComponentInParent<Rack>() != null
+                || hit.collider.GetComponentInParent<StorageWall>() != null;
+
+            if (isGamePart && hit.distance < nearestDistance)
+            {
+                nearest = hit;
+                nearestDistance = hit.distance;
+            }
+        }
+
+        return nearestDistance < float.MaxValue;
     }
 
     private void UpdateHold(Pointer pointer)
