@@ -2,11 +2,15 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
 using UnityEngine.XR.ARFoundation;
 using UnityEngine.XR.ARSubsystems;
 
 public class PlaceOnPlane : MonoBehaviour
 {
+    // What a tap on the floor does.
+    private enum PlacementMode { Rack, Wall, Locked }
+
     [SerializeField] private GameObject prefabToPlace;
     [SerializeField] private ARRaycastManager raycastManager;
     [SerializeField] private RectTransform[] blockedAreas;
@@ -14,15 +18,38 @@ public class PlaceOnPlane : MonoBehaviour
     [SerializeField] private TMP_Text messageLabel;
     [SerializeField] private float longPressSeconds = 0.6f;
     [SerializeField] private float longPressMaxMovePixels = 40f;
+    [SerializeField] private GameObject storageWallPrefab;
+    [SerializeField] private Button modeButton;
 
     private static readonly List<ARRaycastHit> hits = new List<ARRaycastHit>();
     private GameObject placedObject;
+    private GameObject placedWall;
+    private PlacementMode mode = PlacementMode.Rack;
     private ConfirmDialog confirmDialog;
 
     private InstalledDevice holdDevice;
     private Rack holdRack;
     private float holdStartTime;
     private Vector2 holdStartPosition;
+
+    private void Start()
+    {
+        modeButton.onClick.AddListener(NextMode);
+        ShowMode();
+    }
+
+    // Rack -> Wall -> Locked -> Rack
+    private void NextMode()
+    {
+        mode = (PlacementMode)(((int)mode + 1) % 3);
+        ShowMode();
+    }
+
+    private void ShowMode()
+    {
+        modeButton.GetComponentInChildren<TMP_Text>().text =
+            mode == PlacementMode.Locked ? "Locked" : "Placing: " + mode;
+    }
 
     private void Update()
     {
@@ -48,28 +75,56 @@ public class PlaceOnPlane : MonoBehaviour
         if (IsOverBlockedArea(touchPosition)) return;
         if (TryHandleRackTap(touchPosition)) return;
 
+        if (mode == PlacementMode.Locked) return;
+
         TrackableType types = TrackableType.PlaneWithinPolygon | TrackableType.FeaturePoint;
 
         if (raycastManager.Raycast(touchPosition, hits, types))
         {
             Pose hitPose = ChooseHitPose();
-            Quaternion rotation = GetRotationFacingCamera(hitPose.position);
 
-            if (placedObject == null)
+            if (mode == PlacementMode.Rack)
             {
-                placedObject = Instantiate(prefabToPlace, hitPose.position, rotation);
+                PlaceOrMove(ref placedObject, prefabToPlace, hitPose.position);
             }
             else
             {
-                placedObject.transform.SetPositionAndRotation(hitPose.position, rotation);
+                PlaceOrMove(ref placedWall, storageWallPrefab, hitPose.position);
             }
+        }
+    }
+
+    // Creates the object on the first tap, moves it on later taps. It always faces the camera.
+    private void PlaceOrMove(ref GameObject placed, GameObject prefab, Vector3 position)
+    {
+        Quaternion rotation = GetRotationFacingCamera(position);
+
+        if (placed == null)
+        {
+            placed = Instantiate(prefab, position, rotation);
+        }
+        else
+        {
+            placed.transform.SetPositionAndRotation(position, rotation);
         }
     }
 
     private bool TryHandleRackTap(Vector2 screenPoint)
     {
         Ray ray = Camera.main.ScreenPointToRay(screenPoint);
-        if (!Physics.Raycast(ray, out RaycastHit hit)) return false;
+        if (!TryGetGameHit(ray, out RaycastHit hit)) return false;
+
+        // Storage wall: tapping a box selects that device.
+        StorageBox box = hit.collider.GetComponent<StorageBox>();
+        if (box != null)
+        {
+            selectedDevice.Select(box.Data);
+            messageLabel.text = box.Data.model + " taken from storage. Tap a free unit";
+            return true;
+        }
+
+        // A tap on a shelf must not move the rack.
+        if (hit.collider.GetComponentInParent<StorageWall>() != null) return true;
 
         Rack rack = hit.collider.GetComponentInParent<Rack>();
         if (rack == null) return false;
@@ -109,6 +164,28 @@ public class PlaceOnPlane : MonoBehaviour
         }
 
         return true;
+    }
+
+    // Finds the nearest part of the rack or storage wall under the finger.
+    // Detected AR planes also have colliders: they are skipped so they cannot block a tap.
+    private bool TryGetGameHit(Ray ray, out RaycastHit nearest)
+    {
+        nearest = default;
+        float nearestDistance = float.MaxValue;
+
+        foreach (RaycastHit hit in Physics.RaycastAll(ray))
+        {
+            bool isGamePart = hit.collider.GetComponentInParent<Rack>() != null
+                || hit.collider.GetComponentInParent<StorageWall>() != null;
+
+            if (isGamePart && hit.distance < nearestDistance)
+            {
+                nearest = hit;
+                nearestDistance = hit.distance;
+            }
+        }
+
+        return nearestDistance < float.MaxValue;
     }
 
     private void UpdateHold(Pointer pointer)
@@ -157,7 +234,8 @@ public class PlaceOnPlane : MonoBehaviour
     {
         foreach (RectTransform area in blockedAreas)
         {
-            if (area == null) continue;
+            // A hidden element must not block taps.
+            if (area == null || !area.gameObject.activeInHierarchy) continue;
 
             if (RectTransformUtility.RectangleContainsScreenPoint(area, screenPoint, null))
             {

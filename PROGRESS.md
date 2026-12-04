@@ -14,11 +14,20 @@ Idea: a virtual 12U server rack appears on a real surface and the player install
 | M2.1 Colors and removal | Devices have own colors and labels, long press removes a device                 | -              | Done (27 Nov) | [M2.1 video](Docs/Videos/M2_1_colors_and_remove.mp4) |
 | M3 Screwing             | 4 screw taps and power on                                                       | 8 Dec          | Done (4 Dec)  | [M3 video](Docs/Videos/M3_screwing.mp4)              |
 | M4 First order          | One complete order with mistakes counter (stage 1 done)                         | 11 Dec         | Done (4 Dec)  | [M4 video](Docs/Videos/M4_first_order.mp4)           |
-| M5 Storage wall         | Pick the device at a storage wall, install it in the rack                       | 18 Dec         | Planned       | -                                                    |
+| M5 Storage wall         | Pick the device at a storage wall, install it in the rack                       | 18 Dec         | Done (4 Dec)  | [M5 video](Docs/Videos/M5_storage_wall.mp4)          |
 | M6 Polish and build     | Sound, lighting, UI cleanup, stable APK                                         | 23 Dec         | Planned       | -                                                    |
 | M7 Deliverables         | Video, presentation, demo, final APK                                            | 30 Dec - 4 Jan | Planned       | -                                                    |
 
 ## Log
+
+### 2026-12-04 - M5 Storage wall
+
+- A storage wall with two shelves and one box per device can be placed on the floor with a second tap (option A: tap to place).
+- Tapping a box selects that device, then tapping a free unit installs it. The wall and the list set the same selection, so rack and order logic did not change.
+- One button switches what a floor tap does: place the rack, place the wall, or locked.
+- The device list is hidden by default and can be shown with a button as a fallback.
+- Fixed: detected planes could catch taps in front of the wall. Taps now look for rack and wall parts first.
+- Tested in the Unity editor and on an Android phone.
 
 ### 2026-12-04 - M4 First order (stage 1 done)
 
@@ -75,4 +84,4 @@ Idea: a virtual 12U server rack appears on a real surface and the player install
 
 ## Next
 
-- Checkpoint after stage 1, then M5: pick the device at a storage wall and install it in the rack.
+- M6: polish (sound, lighting, UI cleanup) and a stable APK.
