@@ -13,12 +13,22 @@ Idea: a virtual 12U server rack appears on a real surface and the player install
 | M2 Slot demo            | Pick a device from a list and place it in a free slot, wrong height is rejected | 4 Dec          | Done (20 Nov) | [M2 video](Docs/Videos/M2_device_slots.mp4)          |
 | M2.1 Colors and removal | Devices have own colors and labels, long press removes a device                 | -              | Done (27 Nov) | [M2.1 video](Docs/Videos/M2_1_colors_and_remove.mp4) |
 | M3 Screwing             | 4 screw taps and power on                                                       | 8 Dec          | Done (4 Dec)  | [M3 video](Docs/Videos/M3_screwing.mp4)              |
-| M4 First order          | One complete order with mistakes counter (stage 1 done)                         | 11 Dec         | Planned       | -                                                    |
+| M4 First order          | One complete order with mistakes counter (stage 1 done)                         | 11 Dec         | Done (4 Dec)  | [M4 video](Docs/Videos/M4_first_order.mp4)           |
 | M5 Storage wall         | Pick the device at a storage wall, install it in the rack                       | 18 Dec         | Planned       | -                                                    |
 | M6 Polish and build     | Sound, lighting, UI cleanup, stable APK                                         | 23 Dec         | Planned       | -                                                    |
 | M7 Deliverables         | Video, presentation, demo, final APK                                            | 30 Dec - 4 Jan | Planned       | -                                                    |
 
 ## Log
+
+### 2026-12-04 - M4 First order (stage 1 done)
+
+- An order is shown at the top of the screen: one device at one rack unit ("Firewall FW-2 (2U) at U5").
+- Orders are data assets (ScriptableObjects), so a new order needs no code.
+- A wrong device, a wrong unit or an install that does not fit counts as a mistake.
+- The order is complete when the right device is at the right unit and all 4 screws are tight. The screen then shows the number of mistakes.
+- The rack announces what happens through events and the order system listens, so the rack does not depend on the order system.
+- Tested in the Unity editor and on an Android phone.
+- Known limit: one order per app start.
 
 ### 2026-12-04 - M3 Screwing
 
@@ -65,4 +75,4 @@ Idea: a virtual 12U server rack appears on a real surface and the player install
 
 ## Next
 
-- M4: one complete order (which devices to install) with a mistakes counter. This completes stage 1.
+- Checkpoint after stage 1, then M5: pick the device at a storage wall and install it in the rack.

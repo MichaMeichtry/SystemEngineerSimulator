@@ -23,6 +23,12 @@ public class Rack : MonoBehaviour
     private bool[] occupied;
     private GameObject[] unitObjects;
 
+    // Events: the rack only announces what happened. It does not know who listens.
+    public static event System.Action<InstalledDevice> DeviceInstalled;
+    public static event System.Action<InstalledDevice> DeviceSecured;
+    public static event System.Action<InstalledDevice> DeviceRemoved;
+    public static event System.Action InstallRejected;
+
     private void Awake()
     {
         occupied = new bool[UnitCount];
@@ -57,6 +63,7 @@ public class Rack : MonoBehaviour
         {
             message = "Does not fit: " + device.model + " needs " + device.heightInUnits
                 + "U, but the rack ends at U" + UnitCount;
+            InstallRejected?.Invoke();
             return false;
         }
 
@@ -65,6 +72,7 @@ public class Rack : MonoBehaviour
             if (occupied[i])
             {
                 message = "Does not fit: U" + (i + 1) + " is already occupied";
+                InstallRejected?.Invoke();
                 return false;
             }
         }
@@ -112,6 +120,7 @@ public class Rack : MonoBehaviour
             UpdateUnitVisual(i);
         }
 
+        DeviceRemoved?.Invoke(device);
         Destroy(device.transform.parent.gameObject);
 
         message = data.model + " removed from U" + (bottomIndex + 1)
@@ -163,6 +172,7 @@ public class Rack : MonoBehaviour
         installed.Secured += CreatePowerLed;
 
         CreateScrews(container.transform, installed, centerY, boxHeight);
+        DeviceInstalled?.Invoke(installed);
 
         // Label is a child of the container (not the box), so the box scale does not stretch the text.
         GameObject labelObject = new GameObject("DeviceLabel_" + device.model);
@@ -217,6 +227,8 @@ public class Rack : MonoBehaviour
 
         // The LED is only decoration, it must not catch taps.
         Destroy(led.GetComponent<Collider>());
+
+        DeviceSecured?.Invoke(device);
     }
 
     // A flat cylinder that faces the front of the rack.
