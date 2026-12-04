@@ -74,6 +74,14 @@ public class PlaceOnPlane : MonoBehaviour
         Rack rack = hit.collider.GetComponentInParent<Rack>();
         if (rack == null) return false;
 
+        Screw screw = hit.collider.GetComponent<Screw>();
+        if (screw != null)
+        {
+            rack.TryTighten(screw, out string message);
+            messageLabel.text = message;
+            return true;
+        }
+
         RackUnit unit = hit.collider.GetComponent<RackUnit>();
         if (unit != null)
         {
@@ -87,8 +95,12 @@ public class PlaceOnPlane : MonoBehaviour
         {
             DeviceData data = installed.Data;
             int top = installed.BottomIndex + data.heightInUnits;
+            string state = installed.IsSecured
+                ? "Powered on"
+                : "Screws " + installed.ScrewsTightened + "/" + installed.ScrewsTotal;
+
             messageLabel.text = data.model + " (" + data.deviceType + ") at U" + (installed.BottomIndex + 1)
-                + (data.heightInUnits > 1 ? " to U" + top : "") + "\nHold to remove";
+                + (data.heightInUnits > 1 ? " to U" + top : "") + "\n" + state + " - hold to remove";
 
             holdDevice = installed;
             holdRack = rack;

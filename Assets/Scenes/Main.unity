@@ -823,6 +823,8 @@ MonoBehaviour:
   - {fileID: 1438277464}
   selectedDevice: {fileID: 132566408}
   messageLabel: {fileID: 1438277465}
+  longPressSeconds: 0.6
+  longPressMaxMovePixels: 40
 --- !u!1 &1166881972
 GameObject:
   m_ObjectHideFlags: 0

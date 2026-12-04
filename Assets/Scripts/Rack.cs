@@ -7,12 +7,18 @@ public class Rack : MonoBehaviour
     private const float UnitHeight = 0.04445f;
     private const float DeviceWidth = 0.46f;
     private const float DeviceDepth = 0.25f;
+    private const float ScrewDiameter = 0.016f;
+    private const float ScrewOffsetX = 0.215f;   // distance from the middle to the left/right edge
+    private const float ScrewInset = 0.01f;      // distance from the top/bottom edge of the device
 
     [SerializeField] private Material freeMaterial;
     [SerializeField] private Material occupiedMaterial;
     [SerializeField] private float baseHeight = 0.02f;
     [SerializeField] private float labelFontSize = 0.3f;
     [SerializeField] private float deviceLabelFontSize = 0.25f;
+    [SerializeField] private Material looseScrewMaterial;
+    [SerializeField] private Material tightScrewMaterial;
+    [SerializeField] private Material powerLedMaterial;
 
     private bool[] occupied;
     private GameObject[] unitObjects;
@@ -77,6 +83,22 @@ public class Rack : MonoBehaviour
         return true;
     }
 
+    public void TryTighten(Screw screw, out string message)
+    {
+        if (screw.IsTightened)
+        {
+            message = "This screw is already tight";
+            return;
+        }
+
+        screw.Tighten(tightScrewMaterial);
+
+        InstalledDevice device = screw.Owner;
+        message = device.IsSecured
+            ? device.Data.model + " is secured and powered on"
+            : "Screw " + device.ScrewsTightened + " of " + device.ScrewsTotal + " tightened";
+    }
+
     public void Remove(InstalledDevice device, out string message)
     {
         DeviceData data = device.Data;
@@ -138,9 +160,11 @@ public class Rack : MonoBehaviour
         InstalledDevice installed = box.AddComponent<InstalledDevice>();
         installed.Data = device;
         installed.BottomIndex = bottomIndex;
+        installed.Secured += CreatePowerLed;
+
+        CreateScrews(container.transform, installed, centerY, boxHeight);
 
         // Label is a child of the container (not the box), so the box scale does not stretch the text.
-        // so the box scale does not stretch the text.
         GameObject labelObject = new GameObject("DeviceLabel_" + device.model);
         labelObject.transform.SetParent(container.transform, false);
         labelObject.transform.localPosition = new Vector3(0f, centerY, DeviceDepth * 0.5f + 0.002f);
@@ -157,6 +181,55 @@ public class Rack : MonoBehaviour
         label.alignment = TextAlignmentOptions.Center;
         label.textWrappingMode = TextWrappingModes.NoWrap;
         label.color = GetLabelColor(device.color);
+    }
+
+    private void CreateScrews(Transform container, InstalledDevice device, float centerY, float boxHeight)
+    {
+        float offsetY = boxHeight * 0.5f - ScrewInset;
+        float z = DeviceDepth * 0.5f + 0.004f;   // slightly in front of the device
+
+        Vector3[] positions =
+        {
+            new Vector3(-ScrewOffsetX, centerY - offsetY, z),
+            new Vector3(-ScrewOffsetX, centerY + offsetY, z),
+            new Vector3(ScrewOffsetX, centerY - offsetY, z),
+            new Vector3(ScrewOffsetX, centerY + offsetY, z)
+        };
+
+        device.ScrewsTotal = positions.Length;
+
+        foreach (Vector3 position in positions)
+        {
+            GameObject screwObject = CreateDisc("Screw", container, position, ScrewDiameter, looseScrewMaterial);
+            screwObject.AddComponent<Screw>().Owner = device;
+
+            // Naming CapsuleCollider here keeps Unity from stripping it from the build.
+            // The radius is also raised (default 0.5) to give the finger a bigger target.
+            CapsuleCollider hitArea = screwObject.GetComponent<CapsuleCollider>();
+            hitArea.radius = 0.65f;
+        }
+    }
+
+    private void CreatePowerLed(InstalledDevice device)
+    {
+        Vector3 position = new Vector3(0.18f, device.transform.localPosition.y, DeviceDepth * 0.5f + 0.003f);
+        GameObject led = CreateDisc("PowerLed", device.transform.parent, position, 0.012f, powerLedMaterial);
+
+        // The LED is only decoration, it must not catch taps.
+        Destroy(led.GetComponent<Collider>());
+    }
+
+    // A flat cylinder that faces the front of the rack.
+    private static GameObject CreateDisc(string name, Transform parent, Vector3 position, float diameter, Material material)
+    {
+        GameObject disc = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        disc.name = name;
+        disc.transform.SetParent(parent, false);
+        disc.transform.localPosition = position;
+        disc.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+        disc.transform.localScale = new Vector3(diameter, 0.003f, diameter);
+        disc.GetComponent<Renderer>().sharedMaterial = material;
+        return disc;
     }
 
     private static Color GetLabelColor(Color background)
