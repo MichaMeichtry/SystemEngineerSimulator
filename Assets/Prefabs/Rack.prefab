@@ -163,6 +163,9 @@ MonoBehaviour:
   baseHeight: 0.02
   labelFontSize: 0.3
   deviceLabelFontSize: 0.25
+  looseScrewMaterial: {fileID: 2100000, guid: 1dd2cd3ebbc6b8441af020007a11f09b, type: 2}
+  tightScrewMaterial: {fileID: 2100000, guid: 11aa9e88919e4de4ebbe87212cbf3a2b, type: 2}
+  powerLedMaterial: {fileID: 2100000, guid: 5d2cebd9a64bc184ca35eed0ae18b174, type: 2}
 --- !u!1 &8875780613240756093
 GameObject:
   m_ObjectHideFlags: 0

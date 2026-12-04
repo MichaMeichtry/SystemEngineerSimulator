@@ -12,13 +12,22 @@ Idea: a virtual 12U server rack appears on a real surface and the player install
 | M1 Rack placement       | Tap a surface and the 12U rack with numbered units appears, facing the player   | 27 Nov         | Done (20 Nov) | [M1 video](Docs/Videos/M1_rack_placement.mp4)        |
 | M2 Slot demo            | Pick a device from a list and place it in a free slot, wrong height is rejected | 4 Dec          | Done (20 Nov) | [M2 video](Docs/Videos/M2_device_slots.mp4)          |
 | M2.1 Colors and removal | Devices have own colors and labels, long press removes a device                 | -              | Done (27 Nov) | [M2.1 video](Docs/Videos/M2_1_colors_and_remove.mp4) |
-| M3 Screwing             | 4 screw taps and power on                                                       | 8 Dec          | Planned       | -                                                    |
+| M3 Screwing             | 4 screw taps and power on                                                       | 8 Dec          | Done (4 Dec)  | [M3 video](Docs/Videos/M3_screwing.mp4)              |
 | M4 First order          | One complete order with mistakes counter (stage 1 done)                         | 11 Dec         | Planned       | -                                                    |
 | M5 Storage wall         | Pick the device at a storage wall, install it in the rack                       | 18 Dec         | Planned       | -                                                    |
 | M6 Polish and build     | Sound, lighting, UI cleanup, stable APK                                         | 23 Dec         | Planned       | -                                                    |
 | M7 Deliverables         | Video, presentation, demo, final APK                                            | 30 Dec - 4 Jan | Planned       | -                                                    |
 
 ## Log
+
+### 2026-12-04 - M3 Screwing
+
+- An installed device now has 4 yellow screws at its left and right edges.
+- Tapping a screw tightens it (it turns gray) and a message counts the progress ("Screw 2 of 4 tightened").
+- When all 4 screws are tight, the device is secured and a green power LED appears.
+- Tapping the device shows how many screws are tight or that it is powered on. Removing the device also removes its screws and LED.
+- Fixed: screws could not be tapped on the phone although they worked in the editor. The build had stripped the CapsuleCollider used by the cylinders, referencing the type in code solved it.
+- Tested in the Unity editor and on an Android phone.
 
 ### 2026-11-27 - M2.1 Device colors, labels and removal
 
@@ -56,4 +65,4 @@ Idea: a virtual 12U server rack appears on a real surface and the player install
 
 ## Next
 
-- M3: 4 screws appear on an installed device, each is tapped to tighten it, then the device can be powered on.
+- M4: one complete order (which devices to install) with a mistakes counter. This completes stage 1.
