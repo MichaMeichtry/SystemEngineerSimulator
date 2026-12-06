@@ -1,17 +1,20 @@
 using TMPro;
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 // Runs a round of orders one after the other: shows the current order,
 // checks what the player does, counts mistakes, measures time and rates the round.
 // In freestyle mode there are no orders: the player just builds.
+// The title screen starts a game with StartGame, the Menu button opens the title screen again.
 public class OrderSystem : MonoBehaviour
 {
     [SerializeField] private OrderData[] orders;
     [SerializeField] private TMP_Text orderLabel;
     [SerializeField] private GameObject orderPanel;
     [SerializeField] private Button nextButton;
-    [SerializeField] private Button freestyleButton;
+    [FormerlySerializedAs("freestyleButton")]   // the old name, so the link in the scene is kept
+    [SerializeField] private Button menuButton;
     [SerializeField] private float timeLimitPerOrder = 45f;   // seconds, used for the rating
 
     private const int MaxStars = 3;
@@ -21,9 +24,11 @@ public class OrderSystem : MonoBehaviour
     private bool orderDone;
     private bool roundDone;
     private bool freestyle;
+    private string technician = "";
     private string hint = "";
 
     private SelectedDevice selectedDevice;
+    private TitleScreen titleScreen;
     private bool started;            // true after the first device is picked in the round
     private float elapsed;           // seconds of play time in this round
     private int shownSeconds = -1;   // last whole second shown, so the label is only rebuilt once per second
@@ -54,13 +59,15 @@ public class OrderSystem : MonoBehaviour
         {
             orderLabel.text = "No orders assigned";
             nextButton.gameObject.SetActive(false);
-            freestyleButton.gameObject.SetActive(false);
+            menuButton.gameObject.SetActive(false);
             enabled = false;   // also calls OnDisable, so no events arrive
             return;
         }
 
         nextButton.onClick.AddListener(OnNextClicked);
-        freestyleButton.onClick.AddListener(OnFreestyleClicked);
+        menuButton.onClick.AddListener(OnMenuClicked);
+        menuButton.GetComponentInChildren<TMP_Text>().text = "Menu";
+        titleScreen = FindAnyObjectByType<TitleScreen>();
 
         // The selection holder lives in the scene (GameCore), so it can be found here.
         selectedDevice = FindAnyObjectByType<SelectedDevice>();
@@ -163,14 +170,20 @@ public class OrderSystem : MonoBehaviour
         Refresh();
     }
 
-    // Switches between orders and freestyle. Both directions start with an empty rack.
-    private void OnFreestyleClicked()
+    // Called by the title screen. Every start begins with an empty rack and a fresh round.
+    public void StartGame(string technicianName, bool freestyleMode)
     {
-        freestyle = !freestyle;
+        technician = technicianName;
+        freestyle = freestyleMode;
 
         ResetRound();
         ClearRack();
         Refresh();
+    }
+
+    private void OnMenuClicked()
+    {
+        if (titleScreen != null) titleScreen.Open();
     }
 
     private void ResetRound()
@@ -194,7 +207,6 @@ public class OrderSystem : MonoBehaviour
     {
         shownSeconds = (int)elapsed;
 
-        freestyleButton.GetComponentInChildren<TMP_Text>().text = freestyle ? "Mode: Free" : "Mode: Orders";
         orderPanel.SetActive(!freestyle);
         nextButton.gameObject.SetActive(orderDone && !freestyle);
 
@@ -205,7 +217,8 @@ public class OrderSystem : MonoBehaviour
 
         if (roundDone)
         {
-            orderLabel.text = "<b>Round complete!</b>\n" + status
+            string who = technician.Length > 0 ? ", " + technician : "";
+            orderLabel.text = "<b>Round complete" + who + "!</b>\n" + status
                 + "\nRating: " + CalculateStars() + " of " + MaxStars + " stars";
             SetButtonText("Play again");
         }
