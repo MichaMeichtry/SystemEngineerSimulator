@@ -53,6 +53,9 @@ public class PlaceOnPlane : MonoBehaviour
 
     private void Update()
     {
+        // While the title screen is open, the world does not react to taps.
+        if (TitleScreen.IsOpen) return;
+
         Pointer pointer = Pointer.current;
         if (pointer == null) return;
 
