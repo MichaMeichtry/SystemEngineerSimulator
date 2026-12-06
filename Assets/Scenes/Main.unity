@@ -1842,6 +1842,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: d62cdf8207ca44f4781d54881a4033d0, type: 2}
   orderLabel: {fileID: 646652942}
   nextButton: {fileID: 588206159}
+  timeLimitPerOrder: 45
 --- !u!4 &1346798364
 Transform:
   m_ObjectHideFlags: 0
