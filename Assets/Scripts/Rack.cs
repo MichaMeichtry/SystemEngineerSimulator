@@ -3,7 +3,11 @@ using UnityEngine;
 
 public class Rack : MonoBehaviour
 {
-    private const int UnitCount = 12;
+    // The title screen sets this before the rack is placed. The rack reads it once, in Awake.
+    public static int SelectedUnitCount = 12;
+
+    public int UnitCount { get; private set; }
+
     private const float UnitHeight = 0.04445f;
     private const float DeviceWidth = 0.46f;
     private const float DeviceDepth = 0.25f;
@@ -33,6 +37,7 @@ public class Rack : MonoBehaviour
 
     private void Awake()
     {
+        UnitCount = SelectedUnitCount;
         occupied = new bool[UnitCount];
         unitObjects = new GameObject[UnitCount];
         freeUnitLabels = new GameObject[UnitCount];
@@ -51,6 +56,8 @@ public class Rack : MonoBehaviour
             CreateLabel(i + 1, GetUnitCenterY(i));
             freeUnitLabels[i] = CreateFreeUnitLabel(i + 1, GetUnitCenterY(i));
         }
+
+        ResizeBackPlate();
     }
 
     public bool TryInstall(int bottomIndex, DeviceData device, out string message)
@@ -264,6 +271,18 @@ public class Rack : MonoBehaviour
         // Dark text on light colors, white text on dark colors
         float brightness = 0.299f * background.r + 0.587f * background.g + 0.114f * background.b;
         return brightness > 0.6f ? Color.black : Color.white;
+    }
+
+    // The prefab back plate is made for 12 units. This sizes it for the chosen number of units:
+    // height = space under the first unit + all units + a small margin on top.
+    private void ResizeBackPlate()
+    {
+        Transform plate = transform.Find("BackPlate");
+        if (plate == null) return;
+
+        float height = baseHeight + UnitCount * UnitHeight + 0.02f;
+        plate.localScale = new Vector3(plate.localScale.x, height, plate.localScale.z);
+        plate.localPosition = new Vector3(plate.localPosition.x, height * 0.5f, plate.localPosition.z);
     }
 
     // The unit number on the front of the green panel, so units can be read from any angle without counting.

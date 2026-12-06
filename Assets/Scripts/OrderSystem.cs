@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Serialization;
@@ -9,7 +10,8 @@ using UnityEngine.UI;
 // The title screen starts a game with StartGame, the Menu button opens the title screen again.
 public class OrderSystem : MonoBehaviour
 {
-    [SerializeField] private OrderData[] orders;
+    [SerializeField] private OrderData[] orders;              // the pool of all orders
+    [SerializeField] private int ordersPerRound = 3;          // how many orders of the pool make up one round
     [SerializeField] private TMP_Text orderLabel;
     [SerializeField] private GameObject orderPanel;
     [SerializeField] private Button nextButton;
@@ -33,7 +35,12 @@ public class OrderSystem : MonoBehaviour
     private float elapsed;           // seconds of play time in this round
     private int shownSeconds = -1;   // last whole second shown, so the label is only rebuilt once per second
 
-    private OrderData Current => orders[currentIndex];
+    private OrderData[] roundOrders = new OrderData[0];   // the orders of this round, chosen from the pool
+
+    private OrderData Current => roundOrders[currentIndex];
+
+    // True whenever the order logic must not react (freestyle, order finished, or no order available).
+    private bool Idle => freestyle || orderDone || roundOrders.Length == 0;
 
     private void OnEnable()
     {
@@ -64,6 +71,7 @@ public class OrderSystem : MonoBehaviour
             return;
         }
 
+        BuildRound(Rack.SelectedUnitCount);
         nextButton.onClick.AddListener(OnNextClicked);
         menuButton.onClick.AddListener(OnMenuClicked);
         menuButton.GetComponentInChildren<TMP_Text>().text = "Menu";
@@ -79,7 +87,7 @@ public class OrderSystem : MonoBehaviour
     // The clock only runs while an order is being worked on.
     private void Update()
     {
-        if (!started || orderDone || freestyle) return;
+        if (!started || Idle) return;
 
         elapsed += Time.deltaTime;
 
@@ -98,7 +106,7 @@ public class OrderSystem : MonoBehaviour
     // Picking a device (from the shelf or the list) starts the clock of the round.
     private void OnDeviceSelected(DeviceData device)
     {
-        if (freestyle || orderDone || started) return;
+        if (Idle || started) return;
 
         started = true;
         Refresh();
@@ -106,7 +114,7 @@ public class OrderSystem : MonoBehaviour
 
     private void OnDeviceInstalled(InstalledDevice installed)
     {
-        if (freestyle || orderDone) return;
+        if (Idle) return;
 
         started = true;
 
@@ -125,7 +133,7 @@ public class OrderSystem : MonoBehaviour
 
     private void OnInstallRejected()
     {
-        if (freestyle || orderDone) return;
+        if (Idle) return;
 
         started = true;
         mistakes++;
@@ -135,16 +143,16 @@ public class OrderSystem : MonoBehaviour
 
     private void OnDeviceSecured(InstalledDevice installed)
     {
-        if (freestyle || orderDone || !Matches(installed)) return;
+        if (Idle || !Matches(installed)) return;
 
         orderDone = true;
-        roundDone = currentIndex == orders.Length - 1;
+        roundDone = currentIndex == roundOrders.Length - 1;
         Refresh();
     }
 
     private void OnDeviceRemoved(InstalledDevice installed)
     {
-        if (freestyle || orderDone) return;
+        if (Idle) return;
 
         hint = "";
         Refresh();
@@ -159,6 +167,7 @@ public class OrderSystem : MonoBehaviour
         if (roundDone)
         {
             ResetRound();
+            BuildRound(Rack.SelectedUnitCount);   // "Play again" draws new orders
         }
         else
         {
@@ -170,15 +179,44 @@ public class OrderSystem : MonoBehaviour
         Refresh();
     }
 
-    // Called by the title screen. Every start begins with an empty rack and a fresh round.
-    public void StartGame(string technicianName, bool freestyleMode)
+    // Called by the title screen. Every start begins with a fresh round.
+    // A rack of another size is removed, so the next tap on the floor places a new one.
+    public void StartGame(string technicianName, bool freestyleMode, int rackUnits)
     {
         technician = technicianName;
         freestyle = freestyleMode;
+        Rack.SelectedUnitCount = rackUnits;
 
         ResetRound();
-        ClearRack();
+        BuildRound(rackUnits);
+
+        Rack rack = FindAnyObjectByType<Rack>();
+        if (rack != null)
+        {
+            if (rack.UnitCount != rackUnits) Destroy(rack.gameObject);
+            else rack.ClearAll();
+        }
+
         Refresh();
+    }
+
+    // Picks the orders of one round: only orders that fit the rack, in random order.
+    private void BuildRound(int rackUnits)
+    {
+        List<OrderData> pool = new List<OrderData>();
+        foreach (OrderData order in orders)
+        {
+            if (order != null && order.Fits(rackUnits)) pool.Add(order);
+        }
+
+        // Shuffle (Fisher-Yates): swap each entry with a random entry at or before it.
+        for (int i = pool.Count - 1; i > 0; i--)
+        {
+            int j = Random.Range(0, i + 1);
+            (pool[i], pool[j]) = (pool[j], pool[i]);
+        }
+
+        roundOrders = pool.GetRange(0, Mathf.Min(ordersPerRound, pool.Count)).ToArray();
     }
 
     private void OnMenuClicked()
@@ -212,7 +250,13 @@ public class OrderSystem : MonoBehaviour
 
         if (freestyle) return;
 
-        string progress = "Order " + (currentIndex + 1) + " of " + orders.Length;
+        if (roundOrders.Length == 0)
+        {
+            orderLabel.text = "No order fits this rack size";
+            return;
+        }
+
+        string progress = "Order " + (currentIndex + 1) + " of " + roundOrders.Length;
         string status = "Mistakes: " + mistakes + "   Time: " + FormatTime(elapsed);
 
         if (roundDone)
@@ -241,9 +285,9 @@ public class OrderSystem : MonoBehaviour
     {
         int stars = MaxStars;
 
-        if (mistakes > orders.Length) stars--;
-        if (mistakes > orders.Length * 3) stars--;
-        if (elapsed > timeLimitPerOrder * orders.Length) stars--;
+        if (mistakes > roundOrders.Length) stars--;
+        if (mistakes > roundOrders.Length * 3) stars--;
+        if (elapsed > timeLimitPerOrder * roundOrders.Length) stars--;
 
         return Mathf.Max(stars, 1);
     }

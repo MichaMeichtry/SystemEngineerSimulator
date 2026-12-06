@@ -2100,6 +2100,12 @@ MonoBehaviour:
   - {fileID: 11400000, guid: c3de7f86be5ee354da1128d06bc6a835, type: 2}
   - {fileID: 11400000, guid: 24f0d244eb0a65b4eaaa3406a7d28f9d, type: 2}
   - {fileID: 11400000, guid: d62cdf8207ca44f4781d54881a4033d0, type: 2}
+  - {fileID: 11400000, guid: db3c47063a9aa6a489ca4248a98f49b0, type: 2}
+  - {fileID: 11400000, guid: e54245f2141b85e4e9f6ade0d5912a81, type: 2}
+  - {fileID: 11400000, guid: 0716a26efa19211429e53dfdd5f58e4a, type: 2}
+  - {fileID: 11400000, guid: 8aafa9cb6675f2f4299505f495b8d2f4, type: 2}
+  - {fileID: 11400000, guid: c1a2ca5fcc86f784aaaf8e4ef6433377, type: 2}
+  ordersPerRound: 3
   orderLabel: {fileID: 646652942}
   orderPanel: {fileID: 1797428290}
   nextButton: {fileID: 588206159}
