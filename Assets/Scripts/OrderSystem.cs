@@ -3,18 +3,30 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // Runs a round of orders one after the other: shows the current order,
-// checks what the player does, counts mistakes and moves on to the next order.
+// checks what the player does, counts mistakes, measures time and rates the round.
+// In freestyle mode there are no orders: the player just builds.
 public class OrderSystem : MonoBehaviour
 {
     [SerializeField] private OrderData[] orders;
     [SerializeField] private TMP_Text orderLabel;
+    [SerializeField] private GameObject orderPanel;
     [SerializeField] private Button nextButton;
+    [SerializeField] private Button freestyleButton;
+    [SerializeField] private float timeLimitPerOrder = 45f;   // seconds, used for the rating
+
+    private const int MaxStars = 3;
 
     private int currentIndex;
     private int mistakes;
     private bool orderDone;
     private bool roundDone;
+    private bool freestyle;
     private string hint = "";
+
+    private SelectedDevice selectedDevice;
+    private bool started;            // true after the first device is picked in the round
+    private float elapsed;           // seconds of play time in this round
+    private int shownSeconds = -1;   // last whole second shown, so the label is only rebuilt once per second
 
     private OrderData Current => orders[currentIndex];
 
@@ -32,6 +44,8 @@ public class OrderSystem : MonoBehaviour
         Rack.InstallRejected -= OnInstallRejected;
         Rack.DeviceSecured -= OnDeviceSecured;
         Rack.DeviceRemoved -= OnDeviceRemoved;
+
+        if (selectedDevice != null) selectedDevice.Changed -= OnDeviceSelected;
     }
 
     private void Start()
@@ -40,12 +54,33 @@ public class OrderSystem : MonoBehaviour
         {
             orderLabel.text = "No orders assigned";
             nextButton.gameObject.SetActive(false);
+            freestyleButton.gameObject.SetActive(false);
             enabled = false;   // also calls OnDisable, so no events arrive
             return;
         }
 
         nextButton.onClick.AddListener(OnNextClicked);
+        freestyleButton.onClick.AddListener(OnFreestyleClicked);
+
+        // The selection holder lives in the scene (GameCore), so it can be found here.
+        selectedDevice = FindAnyObjectByType<SelectedDevice>();
+        if (selectedDevice != null) selectedDevice.Changed += OnDeviceSelected;
+
         Refresh();
+    }
+
+    // The clock only runs while an order is being worked on.
+    private void Update()
+    {
+        if (!started || orderDone || freestyle) return;
+
+        elapsed += Time.deltaTime;
+
+        int seconds = (int)elapsed;
+        if (seconds != shownSeconds)
+        {
+            Refresh();
+        }
     }
 
     private bool Matches(InstalledDevice installed)
@@ -53,9 +88,20 @@ public class OrderSystem : MonoBehaviour
         return installed.Data == Current.device && installed.BottomIndex == Current.bottomUnit - 1;
     }
 
+    // Picking a device (from the shelf or the list) starts the clock of the round.
+    private void OnDeviceSelected(DeviceData device)
+    {
+        if (freestyle || orderDone || started) return;
+
+        started = true;
+        Refresh();
+    }
+
     private void OnDeviceInstalled(InstalledDevice installed)
     {
-        if (orderDone) return;
+        if (freestyle || orderDone) return;
+
+        started = true;
 
         if (Matches(installed))
         {
@@ -72,8 +118,9 @@ public class OrderSystem : MonoBehaviour
 
     private void OnInstallRejected()
     {
-        if (orderDone) return;
+        if (freestyle || orderDone) return;
 
+        started = true;
         mistakes++;
         hint = "That does not fit";
         Refresh();
@@ -81,7 +128,7 @@ public class OrderSystem : MonoBehaviour
 
     private void OnDeviceSecured(InstalledDevice installed)
     {
-        if (orderDone || !Matches(installed)) return;
+        if (freestyle || orderDone || !Matches(installed)) return;
 
         orderDone = true;
         roundDone = currentIndex == orders.Length - 1;
@@ -90,7 +137,7 @@ public class OrderSystem : MonoBehaviour
 
     private void OnDeviceRemoved(InstalledDevice installed)
     {
-        if (orderDone) return;
+        if (freestyle || orderDone) return;
 
         hint = "";
         Refresh();
@@ -100,47 +147,98 @@ public class OrderSystem : MonoBehaviour
     private void OnNextClicked()
     {
         // Clear first: orderDone is still true, so the removal events are ignored.
-        Rack rack = FindAnyObjectByType<Rack>();
-        if (rack != null) rack.ClearAll();
+        ClearRack();
 
         if (roundDone)
         {
-            currentIndex = 0;
-            mistakes = 0;
-            roundDone = false;
+            ResetRound();
         }
         else
         {
             currentIndex++;
+            orderDone = false;
+            hint = "";
         }
 
-        orderDone = false;
-        hint = "";
         Refresh();
+    }
+
+    // Switches between orders and freestyle. Both directions start with an empty rack.
+    private void OnFreestyleClicked()
+    {
+        freestyle = !freestyle;
+
+        ResetRound();
+        ClearRack();
+        Refresh();
+    }
+
+    private void ResetRound()
+    {
+        currentIndex = 0;
+        mistakes = 0;
+        elapsed = 0f;
+        started = false;
+        orderDone = false;
+        roundDone = false;
+        hint = "";
+    }
+
+    private void ClearRack()
+    {
+        Rack rack = FindAnyObjectByType<Rack>();
+        if (rack != null) rack.ClearAll();
     }
 
     private void Refresh()
     {
-        nextButton.gameObject.SetActive(orderDone);
+        shownSeconds = (int)elapsed;
+
+        freestyleButton.GetComponentInChildren<TMP_Text>().text = freestyle ? "Mode: Free" : "Mode: Orders";
+        orderPanel.SetActive(!freestyle);
+        nextButton.gameObject.SetActive(orderDone && !freestyle);
+
+        if (freestyle) return;
+
         string progress = "Order " + (currentIndex + 1) + " of " + orders.Length;
+        string status = "Mistakes: " + mistakes + "   Time: " + FormatTime(elapsed);
 
         if (roundDone)
         {
-            orderLabel.text = "<b>Round complete!</b>\nOrders: " + orders.Length + "\nMistakes: " + mistakes;
+            orderLabel.text = "<b>Round complete!</b>\n" + status
+                + "\nRating: " + CalculateStars() + " of " + MaxStars + " stars";
             SetButtonText("Play again");
         }
         else if (orderDone)
         {
-            orderLabel.text = "<b>" + progress + " complete!</b>\nMistakes: " + mistakes;
+            orderLabel.text = "<b>" + progress + " complete!</b>\n" + status;
             SetButtonText("Next order");
         }
         else
         {
             orderLabel.text = "<b>" + progress + ":</b> " + Current.device.model + " ("
                 + Current.device.heightInUnits + "U) at U" + Current.bottomUnit
-                + "\nMistakes: " + mistakes
+                + "\n" + status
                 + (hint.Length > 0 ? "\n" + hint : "");
         }
+    }
+
+    // 3 stars, minus one for many mistakes, minus one for very many, minus one for too slow.
+    private int CalculateStars()
+    {
+        int stars = MaxStars;
+
+        if (mistakes > orders.Length) stars--;
+        if (mistakes > orders.Length * 3) stars--;
+        if (elapsed > timeLimitPerOrder * orders.Length) stars--;
+
+        return Mathf.Max(stars, 1);
+    }
+
+    private static string FormatTime(float seconds)
+    {
+        int total = (int)seconds;
+        return (total / 60) + ":" + (total % 60).ToString("00");
     }
 
     private void SetButtonText(string text)
