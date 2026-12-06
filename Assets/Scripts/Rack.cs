@@ -7,6 +7,7 @@ public class Rack : MonoBehaviour
     private const float UnitHeight = 0.04445f;
     private const float DeviceWidth = 0.46f;
     private const float DeviceDepth = 0.25f;
+    private const float FreeUnitFrontZ = 0.13f;   // free panel is at z 0.12 and 0.02 deep, so its front is at 0.13
     private const float ScrewDiameter = 0.016f;
     private const float ScrewOffsetX = 0.215f;   // distance from the middle to the left/right edge
     private const float ScrewInset = 0.01f;      // distance from the top/bottom edge of the device
@@ -22,6 +23,7 @@ public class Rack : MonoBehaviour
 
     private bool[] occupied;
     private GameObject[] unitObjects;
+    private GameObject[] freeUnitLabels;   // number on the green panel, only visible while the unit is free
 
     // Events: the rack only announces what happened. It does not know who listens.
     public static event System.Action<InstalledDevice> DeviceInstalled;
@@ -33,6 +35,7 @@ public class Rack : MonoBehaviour
     {
         occupied = new bool[UnitCount];
         unitObjects = new GameObject[UnitCount];
+        freeUnitLabels = new GameObject[UnitCount];
 
         for (int i = 0; i < UnitCount; i++)
         {
@@ -46,6 +49,7 @@ public class Rack : MonoBehaviour
 
             UpdateUnitVisual(i);
             CreateLabel(i + 1, GetUnitCenterY(i));
+            freeUnitLabels[i] = CreateFreeUnitLabel(i + 1, GetUnitCenterY(i));
         }
     }
 
@@ -82,6 +86,7 @@ public class Rack : MonoBehaviour
             occupied[i] = true;
             // The free panel is replaced by one box for the whole device.
             unitObjects[i].SetActive(false);
+            freeUnitLabels[i].SetActive(false);
         }
 
         CreateDevice(bottomIndex, device);
@@ -117,6 +122,7 @@ public class Rack : MonoBehaviour
         {
             occupied[i] = false;
             unitObjects[i].SetActive(true);   // free panel comes back
+            freeUnitLabels[i].SetActive(true);
             UpdateUnitVisual(i);
         }
 
@@ -258,6 +264,26 @@ public class Rack : MonoBehaviour
         // Dark text on light colors, white text on dark colors
         float brightness = 0.299f * background.r + 0.587f * background.g + 0.114f * background.b;
         return brightness > 0.6f ? Color.black : Color.white;
+    }
+
+    // The unit number on the front of the green panel, so units can be read from any angle without counting.
+    private GameObject CreateFreeUnitLabel(int unitNumber, float y)
+    {
+        GameObject labelObject = new GameObject("FreeLabel_U" + unitNumber);
+        labelObject.transform.SetParent(transform, false);
+        labelObject.transform.localPosition = new Vector3(0f, y, FreeUnitFrontZ + 0.002f);
+        labelObject.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
+
+        TextMeshPro label = labelObject.AddComponent<TextMeshPro>();
+        label.text = "<b>U" + unitNumber + "</b>";
+        label.rectTransform.sizeDelta = new Vector2(DeviceWidth * 0.9f, UnitHeight * 0.8f);
+        label.enableAutoSizing = true;
+        label.fontSizeMin = 0.05f;
+        label.fontSizeMax = deviceLabelFontSize;
+        label.alignment = TextAlignmentOptions.Center;
+        label.textWrappingMode = TextWrappingModes.NoWrap;
+        label.color = Color.black;
+        return labelObject;
     }
 
     private void CreateLabel(int unitNumber, float y)
