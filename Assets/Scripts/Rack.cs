@@ -127,6 +127,15 @@ public class Rack : MonoBehaviour
             + (topIndex > bottomIndex ? " to U" + (topIndex + 1) : "");
     }
 
+    // Removes every installed device, so the rack is empty again for the next order.
+    public void ClearAll()
+    {
+        foreach (InstalledDevice device in GetComponentsInChildren<InstalledDevice>())
+        {
+            Remove(device, out _);
+        }
+    }
+
     private float GetUnitCenterY(int index)
     {
         return baseHeight + (index + 0.5f) * UnitHeight;
