@@ -6,19 +6,20 @@ Idea: a virtual 12U server rack appears on a real surface and the player install
 
 ## Milestones
 
-| Milestone               | Result                                                                           | Target      | Status        | Evidence                                                                                                         |
-| ----------------------- | -------------------------------------------------------------------------------- | ----------- | ------------- | ---------------------------------------------------------------------------------------------------------------- |
-| M0 Pipeline             | Test cube runs as an Android app and in AR on two phones                         | 20 Nov      | Done (19 Nov) | -                                                                                                                |
-| M1 Rack placement       | Tap a surface and the 12U rack with numbered units appears, facing the player    | 27 Nov      | Done (20 Nov) | [M1 video](Docs/Videos/M1_rack_placement.mp4)                                                                    |
-| M2 Slot demo            | Pick a device from a list and place it in a free slot, wrong height is rejected  | 4 Dec       | Done (20 Nov) | [M2 video](Docs/Videos/M2_device_slots.mp4)                                                                      |
-| M2.1 Colors and removal | Devices have own colors and labels, long press removes a device                  | -           | Done (27 Nov) | [M2.1 video](Docs/Videos/M2_1_colors_and_remove.mp4)                                                             |
-| M3 Screwing             | 4 screw taps and power on                                                        | 8 Dec       | Done (4 Dec)  | [M3 video](Docs/Videos/M3_screwing.mp4)                                                                          |
-| M4 First order          | One complete order with mistakes counter (stage 1 done)                          | 11 Dec      | Done (4 Dec)  | [M4 video](Docs/Videos/M4_first_order.mp4)                                                                       |
-| M5 Storage wall         | Pick the device at a storage wall, install it in the rack                        | 18 Dec      | Done (4 Dec)  | [M5 video](Docs/Videos/M5_storage_wall.mp4)                                                                      |
-| M6 Orders and modes     | Several orders in a row, timer and rating, freestyle mode                        | 8 Dec       | Done (6 Dec)  | [M6 orders video](Docs/Videos/M6_orders_and_rating.mp4), [M6 freestyle video](Docs/Videos/M6_freestyle_mode.mp4) |
-| M7 Title screen         | Title screen with technician name, mode choice and rack size 8U, 12U, 16U or 24U | 11 Dec      | Done (6 Dec)  | [M7 video](Docs/Videos/M7_title_screen.mp4)                                                                      |
-| M8 Polish               | Hide planes, sound, UI cleanup, app name and icon (feature freeze)               | 14 Dec      | Planned       | -                                                                                                                |
-| M9 Deliverables         | Video, presentation, demo, final APK                                             | 15 - 18 Dec | Planned       | -                                                                                                                |
+| Milestone                | Result                                                                           | Target      | Status        | Evidence                                                                                                         |
+| ------------------------ | -------------------------------------------------------------------------------- | ----------- | ------------- | ---------------------------------------------------------------------------------------------------------------- |
+| M0 Pipeline              | Test cube runs as an Android app and in AR on two phones                         | 20 Nov      | Done (19 Nov) | -                                                                                                                |
+| M1 Rack placement        | Tap a surface and the 12U rack with numbered units appears, facing the player    | 27 Nov      | Done (20 Nov) | [M1 video](Docs/Videos/M1_rack_placement.mp4)                                                                    |
+| M2 Slot demo             | Pick a device from a list and place it in a free slot, wrong height is rejected  | 4 Dec       | Done (20 Nov) | [M2 video](Docs/Videos/M2_device_slots.mp4)                                                                      |
+| M2.1 Colors and removal  | Devices have own colors and labels, long press removes a device                  | -           | Done (27 Nov) | [M2.1 video](Docs/Videos/M2_1_colors_and_remove.mp4)                                                             |
+| M3 Screwing              | 4 screw taps and power on                                                        | 8 Dec       | Done (4 Dec)  | [M3 video](Docs/Videos/M3_screwing.mp4)                                                                          |
+| M4 First order           | One complete order with mistakes counter (stage 1 done)                          | 11 Dec      | Done (4 Dec)  | [M4 video](Docs/Videos/M4_first_order.mp4)                                                                       |
+| M5 Storage wall          | Pick the device at a storage wall, install it in the rack                        | 18 Dec      | Done (4 Dec)  | [M5 video](Docs/Videos/M5_storage_wall.mp4)                                                                      |
+| M6 Orders and modes      | Several orders in a row, timer and rating, freestyle mode                        | 8 Dec       | Done (6 Dec)  | [M6 orders video](Docs/Videos/M6_orders_and_rating.mp4), [M6 freestyle video](Docs/Videos/M6_freestyle_mode.mp4) |
+| M7 Title screen          | Title screen with technician name, mode choice and rack size 8U, 12U, 16U or 24U | 11 Dec      | Done (6 Dec)  | [M7 video](Docs/Videos/M7_title_screen.mp4)                                                                      |
+| M7.1 Multi-device orders | UPS device and orders with up to 3 devices, 18 orders in the pool                | -           | Done (7 Dec)  | [M7.1 video](Docs/Videos/M7_1_multi_device_orders.mp4)                                                           |
+| M8 Polish                | Hide planes, sound, UI cleanup, app name and icon (feature freeze)               | 14 Dec      | Planned       | -                                                                                                                |
+| M9 Deliverables          | Video, presentation, demo, final APK                                             | 15 - 18 Dec | Planned       | -                                                                                                                |
 
 ## Optional features (only if time remains)
 
@@ -27,6 +28,17 @@ Idea: a virtual 12U server rack appears on a real surface and the player install
 - Repair orders: for example replace a failed disk.
 
 ## Log
+
+### 2026-12-07 - M7.1 Multi-device orders and UPS
+
+- New device "UPS PW-2" (2U, purple). It fills the free place on the storage wall and is also in the device list.
+- An order can now need several devices (up to 3). The order panel shows one line per device, and finished devices are grayed and struck through. The order is complete when every device sits at its unit with all screws tight. Taking out a finished device makes it unfinished again.
+- 10 new orders: the pool now has 18 orders. A round still draws 3 random orders that fit the chosen rack size (10 orders for 8U, 13 for 12U, 15 for 16U and 18 for 24U, of which 4, 5, 6 and 8 need several devices).
+- The time limit for the rating now counts per device (45 seconds each).
+- The order text shrinks automatically when an order has more lines.
+- The device list buttons now share the screen width, so six or more devices fit.
+- Tested in the Unity editor and on an Android phone.
+- Known limit: a round with several multi-device orders can take a few minutes. The number of orders per round can be lowered in the Inspector.
 
 ### 2026-12-06 - M7 Title screen
 
@@ -119,5 +131,4 @@ Idea: a virtual 12U server rack appears on a real surface and the player install
 
 ## Next
 
-- M7.1 (optional): orders that need several devices.
 - M8: polish (hide planes, sound, UI cleanup, title screen look, app name and icon), then feature freeze.
