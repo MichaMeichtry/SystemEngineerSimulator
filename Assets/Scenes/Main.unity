@@ -768,15 +768,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.HorizontalLayoutGroup
   m_Padding:
-    m_Left: 0
-    m_Right: 0
+    m_Left: 10
+    m_Right: 10
     m_Top: 0
     m_Bottom: 0
   m_ChildAlignment: 4
   m_Spacing: 10
-  m_ChildForceExpandWidth: 0
+  m_ChildForceExpandWidth: 1
   m_ChildForceExpandHeight: 0
-  m_ChildControlWidth: 0
+  m_ChildControlWidth: 1
   m_ChildControlHeight: 0
   m_ChildScaleWidth: 0
   m_ChildScaleHeight: 0
@@ -800,6 +800,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 402ab75f5bfc5e8498d54fff8312e67a, type: 2}
   - {fileID: 11400000, guid: 1ea2a632a4d609f4ea4736dbcc8614e6, type: 2}
   - {fileID: 11400000, guid: d7e8879da01e2384589be3685b728885, type: 2}
+  - {fileID: 11400000, guid: d6a6d20ae6a94371ba75978843b933b7, type: 2}
   buttonPrefab: {fileID: 2702655018422392326, guid: 68069967b1562524b98f091bad23dc12, type: 3}
   listParent: {fileID: 529435607}
   selectedLabel: {fileID: 1252655175}
@@ -2105,12 +2106,22 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 0716a26efa19211429e53dfdd5f58e4a, type: 2}
   - {fileID: 11400000, guid: 8aafa9cb6675f2f4299505f495b8d2f4, type: 2}
   - {fileID: 11400000, guid: c1a2ca5fcc86f784aaaf8e4ef6433377, type: 2}
+  - {fileID: 11400000, guid: d807183527fa40d28270ee8b4931e5df, type: 2}
+  - {fileID: 11400000, guid: 2ce262fcb4b64dc5a4760e88eb6f45b8, type: 2}
+  - {fileID: 11400000, guid: 4508cd7cbc9d4feb82ab5a72d28c3212, type: 2}
+  - {fileID: 11400000, guid: a9f1a1e1c558432aba9703b081d9530d, type: 2}
+  - {fileID: 11400000, guid: 889462ff38674b2685cf955a7fadb082, type: 2}
+  - {fileID: 11400000, guid: fad57dc09efb410eabebfb853c658676, type: 2}
+  - {fileID: 11400000, guid: cc00a28f35ea4d4b98901bcac643dee0, type: 2}
+  - {fileID: 11400000, guid: bafcc71b5b834ffba885b437b2549de8, type: 2}
+  - {fileID: 11400000, guid: c92587ddf1014be29588e20ce048fb4b, type: 2}
+  - {fileID: 11400000, guid: febb421eee4a4133851092c0c8fc23b8, type: 2}
   ordersPerRound: 3
   orderLabel: {fileID: 646652942}
   orderPanel: {fileID: 1797428290}
   nextButton: {fileID: 588206159}
   menuButton: {fileID: 353510214}
-  timeLimitPerOrder: 45
+  timeLimitPerDevice: 45
 --- !u!4 &1346798364
 Transform:
   m_ObjectHideFlags: 0

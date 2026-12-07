@@ -50,6 +50,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 3a95de40a09fa964087a3dfa35b41539, type: 2}
   - {fileID: 11400000, guid: 1ea2a632a4d609f4ea4736dbcc8614e6, type: 2}
   - {fileID: 11400000, guid: d7e8879da01e2384589be3685b728885, type: 2}
+  - {fileID: 11400000, guid: d6a6d20ae6a94371ba75978843b933b7, type: 2}
   boxMaterial: {fileID: 2100000, guid: b948ce2e8ca38d3438e74043c0e784e2, type: 2}
   shelfMaterial: {fileID: 2100000, guid: b948ce2e8ca38d3438e74043c0e784e2, type: 2}
   labelFontSize: 0.25

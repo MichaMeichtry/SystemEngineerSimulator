@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 // Runs a round of orders one after the other: shows the current order,
 // checks what the player does, counts mistakes, measures time and rates the round.
-// In freestyle mode there are no orders: the player just builds.
+// An order can need several devices. In freestyle mode there are no orders: the player just builds.
 // The title screen starts a game with StartGame, the Menu button opens the title screen again.
 public class OrderSystem : MonoBehaviour
 {
@@ -17,7 +17,8 @@ public class OrderSystem : MonoBehaviour
     [SerializeField] private Button nextButton;
     [FormerlySerializedAs("freestyleButton")]   // the old name, so the link in the scene is kept
     [SerializeField] private Button menuButton;
-    [SerializeField] private float timeLimitPerOrder = 45f;   // seconds, used for the rating
+    [FormerlySerializedAs("timeLimitPerOrder")]
+    [SerializeField] private float timeLimitPerDevice = 45f;  // seconds per device, used for the rating
 
     private const int MaxStars = 3;
 
@@ -26,6 +27,7 @@ public class OrderSystem : MonoBehaviour
     private bool orderDone;
     private bool roundDone;
     private bool freestyle;
+    private bool clearing;           // true while the rack is being emptied by this script
     private string technician = "";
     private string hint = "";
 
@@ -36,11 +38,12 @@ public class OrderSystem : MonoBehaviour
     private int shownSeconds = -1;   // last whole second shown, so the label is only rebuilt once per second
 
     private OrderData[] roundOrders = new OrderData[0];   // the orders of this round, chosen from the pool
+    private bool[] itemDone = new bool[0];                // one entry per device of the current order
 
     private OrderData Current => roundOrders[currentIndex];
 
-    // True whenever the order logic must not react (freestyle, order finished, or no order available).
-    private bool Idle => freestyle || orderDone || roundOrders.Length == 0;
+    // True whenever the order logic must not react (freestyle, order finished, rack being emptied, or no order available).
+    private bool Idle => freestyle || orderDone || clearing || roundOrders.Length == 0;
 
     private void OnEnable()
     {
@@ -71,6 +74,12 @@ public class OrderSystem : MonoBehaviour
             return;
         }
 
+        // An order can have up to 5 lines now. The text shrinks (to 60 percent at most) instead of overflowing.
+        float baseSize = orderLabel.fontSize;
+        orderLabel.enableAutoSizing = true;
+        orderLabel.fontSizeMax = baseSize;
+        orderLabel.fontSizeMin = baseSize * 0.6f;
+
         BuildRound(Rack.SelectedUnitCount);
         nextButton.onClick.AddListener(OnNextClicked);
         menuButton.onClick.AddListener(OnMenuClicked);
@@ -98,9 +107,20 @@ public class OrderSystem : MonoBehaviour
         }
     }
 
-    private bool Matches(InstalledDevice installed)
+    // Which device of the current order is this? Returns its number (0, 1, 2), or -1 if it is not part of the order.
+    private int FindItem(InstalledDevice installed)
     {
-        return installed.Data == Current.device && installed.BottomIndex == Current.bottomUnit - 1;
+        OrderData order = Current;
+
+        for (int i = 0; i < order.ItemCount; i++)
+        {
+            if (installed.Data == order.GetDevice(i) && installed.BottomIndex == order.GetBottomUnit(i) - 1)
+            {
+                return i;
+            }
+        }
+
+        return -1;
     }
 
     // Picking a device (from the shelf or the list) starts the clock of the round.
@@ -118,7 +138,7 @@ public class OrderSystem : MonoBehaviour
 
         started = true;
 
-        if (Matches(installed))
+        if (FindItem(installed) >= 0)
         {
             hint = "Correct! Now tighten all screws";
         }
@@ -141,18 +161,42 @@ public class OrderSystem : MonoBehaviour
         Refresh();
     }
 
+    // A device is secured (all screws tight): if it belongs to the order, it counts as done.
     private void OnDeviceSecured(InstalledDevice installed)
     {
-        if (Idle || !Matches(installed)) return;
+        if (Idle) return;
 
-        orderDone = true;
-        roundDone = currentIndex == roundOrders.Length - 1;
+        int item = FindItem(installed);
+        if (item < 0) return;
+
+        itemDone[item] = true;
+
+        int remaining = 0;
+        foreach (bool done in itemDone)
+        {
+            if (!done) remaining++;
+        }
+
+        if (remaining == 0)
+        {
+            orderDone = true;
+            roundDone = currentIndex == roundOrders.Length - 1;
+        }
+        else
+        {
+            hint = "Device done, " + remaining + " more to go";
+        }
+
         Refresh();
     }
 
     private void OnDeviceRemoved(InstalledDevice installed)
     {
         if (Idle) return;
+
+        // A finished device that is taken out is not done any more.
+        int item = FindItem(installed);
+        if (item >= 0) itemDone[item] = false;
 
         hint = "";
         Refresh();
@@ -161,7 +205,6 @@ public class OrderSystem : MonoBehaviour
     // Called by the button after an order (or the whole round) is complete.
     private void OnNextClicked()
     {
-        // Clear first: orderDone is still true, so the removal events are ignored.
         ClearRack();
 
         if (roundDone)
@@ -174,6 +217,7 @@ public class OrderSystem : MonoBehaviour
             currentIndex++;
             orderDone = false;
             hint = "";
+            PrepareOrder();
         }
 
         Refresh();
@@ -187,16 +231,12 @@ public class OrderSystem : MonoBehaviour
         freestyle = freestyleMode;
         Rack.SelectedUnitCount = rackUnits;
 
+        Rack rack = FindAnyObjectByType<Rack>();
+        if (rack != null && rack.UnitCount != rackUnits) Destroy(rack.gameObject);
+        else ClearRack();
+
         ResetRound();
         BuildRound(rackUnits);
-
-        Rack rack = FindAnyObjectByType<Rack>();
-        if (rack != null)
-        {
-            if (rack.UnitCount != rackUnits) Destroy(rack.gameObject);
-            else rack.ClearAll();
-        }
-
         Refresh();
     }
 
@@ -217,11 +257,13 @@ public class OrderSystem : MonoBehaviour
         }
 
         roundOrders = pool.GetRange(0, Mathf.Min(ordersPerRound, pool.Count)).ToArray();
+        PrepareOrder();
     }
 
-    private void OnMenuClicked()
+    // Starts the bookkeeping for the current order: no device is done yet.
+    private void PrepareOrder()
     {
-        if (titleScreen != null) titleScreen.Open();
+        itemDone = new bool[roundOrders.Length > 0 ? Current.ItemCount : 0];
     }
 
     private void ResetRound()
@@ -235,10 +277,20 @@ public class OrderSystem : MonoBehaviour
         hint = "";
     }
 
+    // The rack announces every removed device. While clearing, those announcements are ignored.
     private void ClearRack()
     {
         Rack rack = FindAnyObjectByType<Rack>();
-        if (rack != null) rack.ClearAll();
+        if (rack == null) return;
+
+        clearing = true;
+        rack.ClearAll();
+        clearing = false;
+    }
+
+    private void OnMenuClicked()
+    {
+        if (titleScreen != null) titleScreen.Open();
     }
 
     private void Refresh()
@@ -273,21 +325,41 @@ public class OrderSystem : MonoBehaviour
         }
         else
         {
-            orderLabel.text = "<b>" + progress + ":</b> " + Current.device.model + " ("
-                + Current.device.heightInUnits + "U) at U" + Current.bottomUnit
-                + "\n" + status
-                + (hint.Length > 0 ? "\n" + hint : "");
+            // First line: progress, mistakes and time. Then one line per device, finished ones struck through.
+            OrderData order = Current;
+            string text = "<b>" + progress + "</b>   " + status;
+
+            for (int i = 0; i < order.ItemCount; i++)
+            {
+                DeviceData device = order.GetDevice(i);
+                string line = device.model + " (" + device.heightInUnits + "U) at U" + order.GetBottomUnit(i);
+
+                text += itemDone[i]
+                    ? "\n<color=#8A8A8A><s>" + line + "</s></color>"
+                    : "\n" + line;
+            }
+
+            if (hint.Length > 0) text += "\n" + hint;
+
+            orderLabel.text = text;
         }
     }
 
     // 3 stars, minus one for many mistakes, minus one for very many, minus one for too slow.
+    // The limits grow with the number of devices in the round.
     private int CalculateStars()
     {
+        int devices = 0;
+        foreach (OrderData order in roundOrders)
+        {
+            devices += order.ItemCount;
+        }
+
         int stars = MaxStars;
 
-        if (mistakes > roundOrders.Length) stars--;
-        if (mistakes > roundOrders.Length * 3) stars--;
-        if (elapsed > timeLimitPerOrder * roundOrders.Length) stars--;
+        if (mistakes > devices) stars--;
+        if (mistakes > devices * 3) stars--;
+        if (elapsed > timeLimitPerDevice * devices) stars--;
 
         return Mathf.Max(stars, 1);
     }
