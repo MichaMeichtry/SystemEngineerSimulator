@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 43c5caf4dd98b0a40ae0e13a45282417, type: 3}
+  m_Name: UPS_PW2
+  m_EditorClassIdentifier: Assembly-CSharp::DeviceData
+  model: UPS PW-2
+  deviceType: UPS
+  heightInUnits: 2
+  color: {r: 0.58, g: 0.36, b: 0.82, a: 1}
