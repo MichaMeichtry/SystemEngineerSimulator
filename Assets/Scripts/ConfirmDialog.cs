@@ -31,7 +31,7 @@ public class ConfirmDialog : MonoBehaviour
         panel.transform.SetParent(root.transform, false);
         RectTransform panelRect = (RectTransform)panel.transform;
         panelRect.sizeDelta = new Vector2(860f, 480f);
-        panel.GetComponent<Image>().color = new Color(0.15f, 0.15f, 0.18f, 0.97f);
+        UIStyle.ApplyBox(panel.GetComponent<Image>(), UIStyle.Panel);
 
         GameObject textObject = new GameObject("Question", typeof(RectTransform));
         textObject.transform.SetParent(panel.transform, false);
@@ -39,18 +39,16 @@ public class ConfirmDialog : MonoBehaviour
         textRect.anchoredPosition = new Vector2(0f, 70f);
         textRect.sizeDelta = new Vector2(780f, 260f);
         TextMeshProUGUI question = textObject.AddComponent<TextMeshProUGUI>();
-        question.fontSize = 48f;
+        question.fontSize = UIStyle.Body;
         question.alignment = TextAlignmentOptions.Center;
-        question.color = Color.white;
+        question.color = UIStyle.TextMain;
         dialog.questionLabel = question;
 
-        Button confirm = CreateButton(panel.transform, "Remove", new Vector2(200f, -150f),
-            new Color(0.8f, 0.2f, 0.2f, 1f));
+        Button confirm = CreateButton(panel.transform, "Remove", new Vector2(200f, -150f), UIStyle.Danger);
         confirm.onClick.AddListener(dialog.Confirm);
         dialog.confirmLabel = confirm.GetComponentInChildren<TMP_Text>();
 
-        Button cancel = CreateButton(panel.transform, "Cancel", new Vector2(-200f, -150f),
-            new Color(0.4f, 0.4f, 0.45f, 1f));
+        Button cancel = CreateButton(panel.transform, "Cancel", new Vector2(-200f, -150f), UIStyle.Button);
         cancel.onClick.AddListener(dialog.Close);
 
         root.SetActive(false);
@@ -86,12 +84,12 @@ public class ConfirmDialog : MonoBehaviour
         RectTransform rect = (RectTransform)buttonObject.transform;
         rect.anchoredPosition = position;
         rect.sizeDelta = new Vector2(360f, 120f);
-        buttonObject.GetComponent<Image>().color = color;
+        UIStyle.ApplyBox(buttonObject.GetComponent<Image>(), color);
 
         TMP_Text label = buttonObject.GetComponentInChildren<TMP_Text>();
         label.text = text;
-        label.fontSize = 44f;
-        label.color = Color.white;
+        label.fontSize = UIStyle.Body;
+        label.color = UIStyle.TextMain;
 
         return buttonObject.GetComponent<Button>();
     }

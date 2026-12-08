@@ -7,13 +7,7 @@ using UnityEngine.UI;
 // this script on an empty object and a link to the Canvas.
 public class TitleScreen : MonoBehaviour
 {
-    // Colors in one place, so the look can be changed quickly in M8.
-    private static readonly Color BackgroundColor = new Color(0.08f, 0.09f, 0.12f, 1f);
-    private static readonly Color OrdersButtonColor = new Color(0.2f, 0.6f, 0.3f, 1f);
-    private static readonly Color FreestyleButtonColor = new Color(0.3f, 0.4f, 0.7f, 1f);
-    private static readonly Color SizeNormalColor = new Color(0.3f, 0.32f, 0.38f, 1f);
-    private static readonly Color SizeSelectedColor = new Color(0.9f, 0.65f, 0.15f, 1f);
-    private static readonly Color FieldColor = new Color(0.95f, 0.96f, 0.98f, 1f);
+    // Colors and font sizes come from UIStyle, so the look is changed in one place.
 
     // The rack sizes offered on the screen. Add or remove a number to change the buttons.
     private static readonly int[] RackSizes = { 8, 12, 16, 24 };
@@ -75,7 +69,9 @@ public class TitleScreen : MonoBehaviour
 
         for (int i = 0; i < RackSizes.Length; i++)
         {
-            sizeButtons[i].GetComponent<Image>().color = RackSizes[i] == selectedSize ? SizeSelectedColor : SizeNormalColor;
+            bool selected = RackSizes[i] == selectedSize;
+            sizeButtons[i].GetComponent<Image>().color = selected ? UIStyle.Accent : UIStyle.Button;
+            sizeButtons[i].GetComponentInChildren<TMP_Text>().color = selected ? UIStyle.TextOnAccent : UIStyle.TextMain;
         }
     }
 
@@ -89,28 +85,31 @@ public class TitleScreen : MonoBehaviour
         rect.anchorMax = Vector2.one;
         rect.offsetMin = Vector2.zero;
         rect.offsetMax = Vector2.zero;
-        panel.GetComponent<Image>().color = BackgroundColor;
+        panel.GetComponent<Image>().color = UIStyle.Background;
 
         if (logo != null)
         {
             CreateLogo(new Vector2(280f, 280f), new Vector2(0f, 800f));
         }
 
-        CreateText("Title", "System Engineer\nSimulator", 90f, new Vector2(900f, 260f), new Vector2(0f, 520f));
-        CreateText("NameLabel", "Technician name", 44f, new Vector2(700f, 70f), new Vector2(0f, 330f));
-        nameField = CreateInputField(new Vector2(700f, 120f), new Vector2(0f, 245f));
+        // The second title line is orange: "Simulator".
+        string title = "System Engineer\n<color=#" + ColorUtility.ToHtmlStringRGB(UIStyle.Accent) + ">Simulator</color>";
+        CreateText("Title", title, UIStyle.Title, UIStyle.TextMain, new Vector2(900f, 260f), new Vector2(0f, 560f));
 
-        CreateText("SizeLabel", "Rack size", 44f, new Vector2(700f, 70f), new Vector2(0f, 130f));
+        CreateText("NameLabel", "Technician name", UIStyle.Small, UIStyle.TextMuted, new Vector2(700f, 60f), new Vector2(0f, 370f));
+        nameField = CreateInputField(new Vector2(700f, 120f), new Vector2(0f, 265f));
+
+        CreateText("SizeLabel", "Rack size", UIStyle.Small, UIStyle.TextMuted, new Vector2(700f, 60f), new Vector2(0f, 150f));
         CreateSizeButtons(40f);
 
-        Button orders = CreateButton("Start orders", new Vector2(700f, 140f), new Vector2(0f, -150f), OrdersButtonColor, 52f);
+        Button orders = CreateButton("Start orders", new Vector2(700f, 140f), new Vector2(0f, -150f), UIStyle.Accent, UIStyle.Heading);
         orders.onClick.AddListener(() => StartGame(false));
 
-        Button freestyle = CreateButton("Start freestyle", new Vector2(700f, 140f), new Vector2(0f, -320f), FreestyleButtonColor, 52f);
+        Button freestyle = CreateButton("Start freestyle", new Vector2(700f, 140f), new Vector2(0f, -320f), UIStyle.Button, UIStyle.Heading);
         freestyle.onClick.AddListener(() => StartGame(true));
 
         CreateText("Info", "Orders: install the right devices quickly.\nFreestyle: just build, nothing is counted.",
-            38f, new Vector2(900f, 140f), new Vector2(0f, -500f));
+            UIStyle.Small, UIStyle.TextMuted, new Vector2(900f, 140f), new Vector2(0f, -500f));
     }
 
     // One row of buttons, 700 wide in total, one button per entry of RackSizes.
@@ -128,7 +127,7 @@ public class TitleScreen : MonoBehaviour
             int size = RackSizes[i];   // copy for the click action below
             float x = -totalWidth * 0.5f + width * 0.5f + i * (width + spacing);
 
-            Button button = CreateButton(size + "U", new Vector2(width, 110f), new Vector2(x, y), SizeNormalColor, 48f);
+            Button button = CreateButton(size + "U", new Vector2(width, 110f), new Vector2(x, y), UIStyle.Button, UIStyle.Body);
             button.onClick.AddListener(() => SelectSize(size));
             sizeButtons[i] = button;
         }
@@ -150,7 +149,7 @@ public class TitleScreen : MonoBehaviour
         image.raycastTarget = false;
     }
 
-    private void CreateText(string objectName, string text, float fontSize, Vector2 size, Vector2 position)
+    private void CreateText(string objectName, string text, float fontSize, Color color, Vector2 size, Vector2 position)
     {
         GameObject obj = new GameObject(objectName, typeof(RectTransform));
         obj.transform.SetParent(panel.transform, false);
@@ -162,7 +161,7 @@ public class TitleScreen : MonoBehaviour
         label.text = text;
         label.fontSize = fontSize;
         label.alignment = TextAlignmentOptions.Center;
-        label.color = Color.white;
+        label.color = color;
         label.raycastTarget = false;
     }
 
@@ -174,24 +173,28 @@ public class TitleScreen : MonoBehaviour
         RectTransform rect = (RectTransform)obj.transform;
         rect.sizeDelta = size;
         rect.anchoredPosition = position;
-        obj.GetComponent<Image>().color = FieldColor;
+        UIStyle.ApplyBox(obj.GetComponent<Image>(), UIStyle.Field);
 
         TMP_InputField input = obj.GetComponent<TMP_InputField>();
         input.characterLimit = 16;
 
-        // Typed text: dark, big, centered both ways.
-        TMP_Text text = input.textComponent;
-        text.fontSize = 52f;
-        text.alignment = TextAlignmentOptions.Center;
-        text.color = new Color(0.1f, 0.1f, 0.14f, 1f);
+        // The blinking cursor must be visible on the dark field.
+        input.customCaretColor = true;
+        input.caretColor = UIStyle.Accent;
 
-        // Placeholder: same size and position as the typed text, but gray and not italic.
+        // Typed text: white, big, centered both ways.
+        TMP_Text text = input.textComponent;
+        text.fontSize = UIStyle.Heading;
+        text.alignment = TextAlignmentOptions.Center;
+        text.color = UIStyle.TextMain;
+
+        // Placeholder: same size and position as the typed text, but muted and not italic.
         TMP_Text placeholder = (TMP_Text)input.placeholder;
         placeholder.text = "Your name";
-        placeholder.fontSize = 52f;
+        placeholder.fontSize = UIStyle.Heading;
         placeholder.fontStyle = FontStyles.Normal;
         placeholder.alignment = TextAlignmentOptions.Center;
-        placeholder.color = new Color(0.55f, 0.57f, 0.62f, 1f);
+        placeholder.color = UIStyle.TextMuted;
 
         return input;
     }
@@ -204,12 +207,12 @@ public class TitleScreen : MonoBehaviour
         RectTransform rect = (RectTransform)obj.transform;
         rect.sizeDelta = size;
         rect.anchoredPosition = position;
-        obj.GetComponent<Image>().color = color;
+        UIStyle.ApplyBox(obj.GetComponent<Image>(), color);
 
         TMP_Text label = obj.GetComponentInChildren<TMP_Text>();
         label.text = text;
         label.fontSize = fontSize;
-        label.color = Color.white;
+        label.color = color == UIStyle.Accent ? UIStyle.TextOnAccent : UIStyle.TextMain;
 
         return obj.GetComponent<Button>();
     }
