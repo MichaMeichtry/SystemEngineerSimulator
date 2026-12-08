@@ -35,6 +35,10 @@ public class Rack : MonoBehaviour
     public static event System.Action<InstalledDevice> DeviceRemoved;
     public static event System.Action InstallRejected;
 
+    // A rack now exists / the rack is gone (used to hide and show the AR planes).
+    public static event System.Action Spawned;
+    public static event System.Action Despawned;
+
     private void Awake()
     {
         UnitCount = SelectedUnitCount;
@@ -58,6 +62,13 @@ public class Rack : MonoBehaviour
         }
 
         ResizeBackPlate();
+
+        Spawned?.Invoke();
+    }
+
+    private void OnDestroy()
+    {
+        Despawned?.Invoke();
     }
 
     public bool TryInstall(int bottomIndex, DeviceData device, out string message)

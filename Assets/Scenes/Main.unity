@@ -387,6 +387,7 @@ GameObject:
   - component: {fileID: 343261859}
   - component: {fileID: 343261861}
   - component: {fileID: 343261862}
+  - component: {fileID: 343261863}
   m_Layer: 0
   m_Name: XR Origin
   m_TagString: Untagged
@@ -460,6 +461,19 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_RaycastPrefab: {fileID: 0}
+--- !u!114 &343261863
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 343261858}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 34b84c0d930e1514aa9a8a9dbcb62478, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlaneHider
+  planeManager: {fileID: 343261861}
 --- !u!1 &353510213
 GameObject:
   m_ObjectHideFlags: 0
