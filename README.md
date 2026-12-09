@@ -1,7 +1,3 @@
-# SystemEngineerSimulator
-
-System Engineer Simulator
-
 # System Engineer Simulator
 
 An Android augmented reality (AR) game for the phone. A virtual server rack appears on your real floor, and you work as an IT system engineer: pick devices from a storage wall, install them at the right height, screw them in and fulfil customer orders against the clock.
