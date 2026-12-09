@@ -140,12 +140,12 @@ public class OrderSystem : MonoBehaviour
 
         if (FindItem(installed) >= 0)
         {
-            hint = "Correct! Now tighten all screws";
+            hint = "Correct. Tap all 4 screws";
         }
         else
         {
             mistakes++;
-            hint = "Wrong device or unit: hold it to remove";
+            hint = "Wrong device or unit. Hold it to remove it";
         }
 
         Refresh();
@@ -184,7 +184,7 @@ public class OrderSystem : MonoBehaviour
         }
         else
         {
-            hint = "Device done, " + remaining + " more to go";
+            hint = "Device done. " + remaining + " more to go";
         }
 
         Refresh();

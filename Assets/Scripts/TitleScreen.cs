@@ -9,6 +9,9 @@ public class TitleScreen : MonoBehaviour
 {
     // Colors and font sizes come from UIStyle, so the look is changed in one place.
 
+    // Moves the whole layout up or down (negative = down), so the block sits in the middle of the screen.
+    private const float LayoutShiftY = -180f;
+
     // The rack sizes offered on the screen. Add or remove a number to change the buttons.
     private static readonly int[] RackSizes = { 8, 12, 16, 24 };
 
@@ -89,7 +92,7 @@ public class TitleScreen : MonoBehaviour
 
         if (logo != null)
         {
-            CreateLogo(new Vector2(280f, 280f), new Vector2(0f, 800f));
+            CreateLogo(new Vector2(240f, 240f), new Vector2(0f, 820f));
         }
 
         // The second title line is orange: "Simulator".
@@ -141,7 +144,7 @@ public class TitleScreen : MonoBehaviour
         obj.transform.SetParent(panel.transform, false);
         RectTransform rect = (RectTransform)obj.transform;
         rect.sizeDelta = size;
-        rect.anchoredPosition = position;
+        rect.anchoredPosition = position + new Vector2(0f, LayoutShiftY);
 
         Image image = obj.GetComponent<Image>();
         image.sprite = logo;
@@ -155,7 +158,7 @@ public class TitleScreen : MonoBehaviour
         obj.transform.SetParent(panel.transform, false);
         RectTransform rect = (RectTransform)obj.transform;
         rect.sizeDelta = size;
-        rect.anchoredPosition = position;
+        rect.anchoredPosition = position + new Vector2(0f, LayoutShiftY);
 
         TextMeshProUGUI label = obj.AddComponent<TextMeshProUGUI>();
         label.text = text;
@@ -172,7 +175,7 @@ public class TitleScreen : MonoBehaviour
         obj.transform.SetParent(panel.transform, false);
         RectTransform rect = (RectTransform)obj.transform;
         rect.sizeDelta = size;
-        rect.anchoredPosition = position;
+        rect.anchoredPosition = position + new Vector2(0f, LayoutShiftY);
         UIStyle.ApplyBox(obj.GetComponent<Image>(), UIStyle.Field);
 
         TMP_InputField input = obj.GetComponent<TMP_InputField>();
@@ -206,7 +209,7 @@ public class TitleScreen : MonoBehaviour
         obj.transform.SetParent(panel.transform, false);
         RectTransform rect = (RectTransform)obj.transform;
         rect.sizeDelta = size;
-        rect.anchoredPosition = position;
+        rect.anchoredPosition = position + new Vector2(0f, LayoutShiftY);
         UIStyle.ApplyBox(obj.GetComponent<Image>(), color);
 
         TMP_Text label = obj.GetComponentInChildren<TMP_Text>();

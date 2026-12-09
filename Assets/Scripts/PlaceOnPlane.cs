@@ -88,28 +88,31 @@ public class PlaceOnPlane : MonoBehaviour
 
             if (mode == PlacementMode.Rack)
             {
-                PlaceOrMove(ref placedObject, prefabToPlace, hitPose.position);
+                bool created = PlaceOrMove(ref placedObject, prefabToPlace, hitPose.position);
+                if (created) messageLabel.text = "Rack placed. Tap \"Placing: Rack\" to switch to the storage wall";
             }
             else
             {
-                PlaceOrMove(ref placedWall, storageWallPrefab, hitPose.position);
+                bool created = PlaceOrMove(ref placedWall, storageWallPrefab, hitPose.position);
+                if (created) messageLabel.text = "Storage wall placed. Tap a box to take a device";
             }
         }
     }
 
     // Creates the object on the first tap, moves it on later taps. It always faces the camera.
-    private void PlaceOrMove(ref GameObject placed, GameObject prefab, Vector3 position)
+    // Returns true when the object was newly created, false when it was only moved.
+    private bool PlaceOrMove(ref GameObject placed, GameObject prefab, Vector3 position)
     {
         Quaternion rotation = GetRotationFacingCamera(position);
 
         if (placed == null)
         {
             placed = Instantiate(prefab, position, rotation);
+            return true;
         }
-        else
-        {
-            placed.transform.SetPositionAndRotation(position, rotation);
-        }
+
+        placed.transform.SetPositionAndRotation(position, rotation);
+        return false;
     }
 
     private bool TryHandleRackTap(Vector2 screenPoint)
@@ -122,7 +125,7 @@ public class PlaceOnPlane : MonoBehaviour
         if (box != null)
         {
             selectedDevice.Select(box.Data);
-            messageLabel.text = box.Data.model + " taken from storage. Tap a free unit";
+            messageLabel.text = box.Data.model + " selected. Tap a free unit to install it";
             return true;
         }
 
@@ -155,10 +158,10 @@ public class PlaceOnPlane : MonoBehaviour
             int top = installed.BottomIndex + data.heightInUnits;
             string state = installed.IsSecured
                 ? "Powered on"
-                : "Screws " + installed.ScrewsTightened + "/" + installed.ScrewsTotal;
+                : "Screws " + installed.ScrewsTightened + " of " + installed.ScrewsTotal + " tight";
 
-            messageLabel.text = data.model + " (" + data.deviceType + ") at U" + (installed.BottomIndex + 1)
-                + (data.heightInUnits > 1 ? " to U" + top : "") + "\n" + state + " - hold to remove";
+            messageLabel.text = data.model + " (" + data.heightInUnits + "U) at U" + (installed.BottomIndex + 1)
+                + (data.heightInUnits > 1 ? " to U" + top : "") + "\n" + state + ". Hold to remove";
 
             holdDevice = installed;
             holdRack = rack;

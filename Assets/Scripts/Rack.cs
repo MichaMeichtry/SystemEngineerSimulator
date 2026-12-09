@@ -127,7 +127,7 @@ public class Rack : MonoBehaviour
         InstalledDevice device = screw.Owner;
         message = device.IsSecured
             ? device.Data.model + " is secured and powered on"
-            : "Screw " + device.ScrewsTightened + " of " + device.ScrewsTotal + " tightened";
+            : "Screws " + device.ScrewsTightened + " of " + device.ScrewsTotal + " tight";
     }
 
     public void Remove(InstalledDevice device, out string message)
