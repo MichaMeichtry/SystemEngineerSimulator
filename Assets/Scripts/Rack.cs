@@ -67,6 +67,7 @@ public class Rack : MonoBehaviour
 
         ResizeBackPlate();
         CreateFrame();
+        ContactShadow.Create(transform, new Vector2(0.85f, 0.6f));
 
         Spawned?.Invoke();
     }
