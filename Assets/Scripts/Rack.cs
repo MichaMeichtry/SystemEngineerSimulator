@@ -24,6 +24,7 @@ public class Rack : MonoBehaviour
     [SerializeField] private Material looseScrewMaterial;
     [SerializeField] private Material tightScrewMaterial;
     [SerializeField] private Material powerLedMaterial;
+    [SerializeField] private Material frameMaterial;   // dark metal of the side rails and the top cap
 
     private bool[] occupied;
     private GameObject[] unitObjects;
@@ -62,6 +63,7 @@ public class Rack : MonoBehaviour
         }
 
         ResizeBackPlate();
+        CreateFrame();
 
         Spawned?.Invoke();
     }
@@ -296,7 +298,34 @@ public class Rack : MonoBehaviour
         plate.localPosition = new Vector3(plate.localPosition.x, height * 0.5f, plate.localPosition.z);
     }
 
-    // The unit number on the front of the green panel, so units can be read from any angle without counting.
+    // Two side rails and a top cap around the units, so the rack looks like a real frame.
+    private void CreateFrame()
+    {
+        float height = baseHeight + UnitCount * UnitHeight + 0.02f;
+        float railWidth = 0.03f;
+        float railX = DeviceWidth * 0.5f + railWidth * 0.5f + 0.005f;   // just outside the devices
+        float depth = 0.28f;
+
+        CreateFrameBar("RailLeft", new Vector3(-railX, height * 0.5f, 0f), new Vector3(railWidth, height, depth));
+        CreateFrameBar("RailRight", new Vector3(railX, height * 0.5f, 0f), new Vector3(railWidth, height, depth));
+        CreateFrameBar("TopCap", new Vector3(0f, height, 0f), new Vector3(DeviceWidth + railWidth * 2f + 0.01f, 0.02f, depth));
+    }
+
+    private void CreateFrameBar(string barName, Vector3 position, Vector3 size)
+    {
+        GameObject bar = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        bar.name = barName;
+        bar.transform.SetParent(transform, false);
+        bar.transform.localPosition = position;
+        bar.transform.localScale = size;
+
+        // Decoration only: it must not catch taps.
+        Destroy(bar.GetComponent<Collider>());
+
+        bar.GetComponent<Renderer>().sharedMaterial = frameMaterial != null ? frameMaterial : occupiedMaterial;
+    }
+
+    // The unit number on the front of the free panel, so units can be read from any angle without counting.
     private GameObject CreateFreeUnitLabel(int unitNumber, float y)
     {
         GameObject labelObject = new GameObject("FreeLabel_U" + unitNumber);
@@ -312,7 +341,7 @@ public class Rack : MonoBehaviour
         label.fontSizeMax = deviceLabelFontSize;
         label.alignment = TextAlignmentOptions.Center;
         label.textWrappingMode = TextWrappingModes.NoWrap;
-        label.color = Color.black;
+        label.color = new Color(0.72f, 0.78f, 0.88f, 1f);   // light, because the free panel is dark now
         return labelObject;
     }
 
