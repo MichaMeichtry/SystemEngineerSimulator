@@ -18,7 +18,7 @@ Idea: a virtual 12U server rack appears on a real surface and the player install
 | M6 Orders and modes      | Several orders in a row, timer and rating, freestyle mode                                                                       | 8 Dec       | Done (6 Dec)  | [M6 orders video](Docs/Videos/M6_orders_and_rating.mp4), [M6 freestyle video](Docs/Videos/M6_freestyle_mode.mp4) |
 | M7 Title screen          | Title screen with technician name, mode choice and rack size 8U, 12U, 16U or 24U                                                | 11 Dec      | Done (6 Dec)  | [M7 video](Docs/Videos/M7_title_screen.mp4)                                                                      |
 | M7.1 Multi-device orders | UPS device and orders with up to 3 devices, 18 orders in the pool                                                               | -           | Done (7 Dec)  | [M7.1 video](Docs/Videos/M7_1_multi_device_orders.mp4)                                                           |
-| M8 Polish                | Visual and UI polish: hide planes, portrait lock, app name and icon, UI theme, title screen with logo, 3D look (feature freeze) | 14 Dec      | Planned       | -                                                                                                                |
+| M8 Polish                | Visual and UI polish: hide planes, portrait lock, app name and icon, UI theme, title screen with logo, 3D look (feature freeze) | 14 Dec      | Done (9 Dec)  | [M8 video](Docs/Videos/M8_polish.mp4)                                                                            |
 | M9 Deliverables          | Video, presentation, final APK, README with screenshots. Optional: sound effects                                                | 15 - 18 Dec | Planned       | -                                                                                                                |
 
 ## Optional features (only if time remains)
@@ -28,6 +28,21 @@ Idea: a virtual 12U server rack appears on a real surface and the player install
 - Repair orders: for example replace a failed disk.
 
 ## Log
+
+### 2026-12-09 - M8 Polish
+
+- Technical: the AR planes are hidden as soon as a rack exists. Plane detection keeps running, so a tap on the floor still moves the rack, and planes found later stay hidden too. If the rack is replaced (new rack size), the planes show again until the new rack is placed. The app is locked to portrait.
+- Names: company name "HES-SO", Android package name "ch.hesso.systemengineersimulator". The name under the app icon is "SE Simulator" so it fits on the home screen, the title screen still shows "System Engineer Simulator".
+- Cleanup: removed the template leftovers (Spinner script, Readme asset, TutorialInfo folder), three unused test scenes and a local adb notes file.
+- UI style: one shared style script (colors, font sizes, rounded boxes) for the title screen, the remove dialog, the order panel, the info panel and all buttons. One orange accent marks the main action and the selected rack size, red is only used for "Remove".
+- Title screen and icon: new logo on the title screen, a new app icon (adaptive icon with separate background and foreground), a better layout and a dark name field with an orange cursor.
+- Texts: wording pass over all hints and messages (for example "Correct. Tap all 4 screws", "Screws 2 of 4 tight", "Device done. 2 more to go"). After placing the rack or the wall the message tells the player what to tap next.
+- 3D look of the rack: dark rack with side rails and a top cap, dark free units with light unit numbers, and the unit numbers also on the front of both side rails so they are readable from every angle.
+- 3D look of the devices: dark end plates where the screws sit and thin vent slits on devices of 2U or more. The screws on 1U devices are smaller so they fit on the flat front.
+- 3D look of the floor: a soft contact shadow under the rack and under the storage wall, and dark shelves on the wall so the colored boxes stand out.
+- Decoration parts have no colliders, so they never catch taps meant for units and screws.
+- Tested in the Unity editor and on an Android phone, including one complete orders round.
+- Known limit: the shadow is only a flat picture, it does not react to the real lighting of the room.
 
 ### 2026-12-07 - Plan update
 
@@ -137,5 +152,4 @@ Idea: a virtual 12U server rack appears on a real surface and the player install
 
 ## Next
 
-- M8: polish (hide planes, portrait lock, app name and icon, UI style, title screen logo, texts, 3D look), then feature freeze on 14 Dec.
-- M9: video, presentation, final APK, README screenshots. Sound effects only if time remains.
+- M9: video, presentation, final APK, README with screenshots (15 to 18 Dec). Sound effects only if time remains.

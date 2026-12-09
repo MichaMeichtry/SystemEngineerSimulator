@@ -149,6 +149,7 @@ GameObject:
   - component: {fileID: 3482830393157183764}
   - component: {fileID: 874924565547012440}
   - component: {fileID: 2702655018422392326}
+  - component: {fileID: 8891545837213773346}
   m_Layer: 5
   m_Name: DeviceButton
   m_TagString: Untagged
@@ -258,3 +259,16 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &8891545837213773346
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8870278878578712989}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fb307818bf5acdb4e996c24dffaa7d76, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIStyled
+  role: 2

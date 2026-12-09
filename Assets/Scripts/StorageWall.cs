@@ -19,6 +19,8 @@ public class StorageWall : MonoBehaviour
 
     private void Awake()
     {
+        ContactShadow.Create(transform, new Vector2(1.0f, 0.5f));
+
         for (int i = 0; i < devices.Length; i++)
         {
             int shelf = i / BoxesPerShelf;
