@@ -15,6 +15,9 @@ public class Rack : MonoBehaviour
     private const float ScrewDiameter = 0.016f;
     private const float ScrewOffsetX = 0.215f;   // distance from the middle to the left/right edge
     private const float ScrewInset = 0.01f;      // distance from the top/bottom edge of the device
+    private const float RailWidth = 0.05f;       // side rails of the frame, wide enough for the unit numbers
+    private const float RailDepth = 0.28f;
+    private const float RailX = DeviceWidth * 0.5f + RailWidth * 0.5f + 0.005f;   // middle of a rail, just outside the devices
 
     [SerializeField] private Material freeMaterial;
     [SerializeField] private Material occupiedMaterial;
@@ -207,6 +210,7 @@ public class Rack : MonoBehaviour
         installed.Secured += CreatePowerLed;
 
         CreateScrews(container.transform, installed, centerY, boxHeight);
+        CreateFrontDetails(container.transform, device, centerY, height);
         DeviceInstalled?.Invoke(installed);
 
         // Label is a child of the container (not the box), so the box scale does not stretch the text.
@@ -219,7 +223,7 @@ public class Rack : MonoBehaviour
         label.text = height > 1
             ? "<b>" + device.model + "</b>\n<size=70%>" + device.deviceType + " - " + height + "U</size>"
             : "<b>" + device.model + "</b>";
-        label.rectTransform.sizeDelta = new Vector2(DeviceWidth * 0.9f, boxHeight * 0.9f);
+        label.rectTransform.sizeDelta = new Vector2(DeviceWidth * 0.7f, boxHeight * 0.9f);   // narrower, so the text stays between the end plates
         label.enableAutoSizing = true;
         label.fontSizeMin = 0.05f;
         label.fontSizeMax = deviceLabelFontSize;
@@ -233,6 +237,12 @@ public class Rack : MonoBehaviour
         float offsetY = boxHeight * 0.5f - ScrewInset;
         float z = DeviceDepth * 0.5f + 0.004f;   // slightly in front of the device
 
+        // A 1U device is very flat, so its screws are smaller and sit closer to the middle.
+        // Otherwise the two screws above each other would touch and stick out of the plate.
+        bool isFlat = boxHeight < UnitHeight * 1.5f;
+        float screwDiameter = isFlat ? 0.012f : ScrewDiameter;
+        if (isFlat) offsetY = 0.009f;
+
         Vector3[] positions =
         {
             new Vector3(-ScrewOffsetX, centerY - offsetY, z),
@@ -245,7 +255,7 @@ public class Rack : MonoBehaviour
 
         foreach (Vector3 position in positions)
         {
-            GameObject screwObject = CreateDisc("Screw", container, position, ScrewDiameter, looseScrewMaterial);
+            GameObject screwObject = CreateDisc("Screw", container, position, screwDiameter, looseScrewMaterial);
             screwObject.AddComponent<Screw>().Owner = device;
 
             // Naming CapsuleCollider here keeps Unity from stripping it from the build.
@@ -255,9 +265,51 @@ public class Rack : MonoBehaviour
         }
     }
 
+    // Details on the front of a device: a dark end plate on the left and right (where the screws sit)
+    // and, on devices that are 2U or taller, a few thin vent slits on each plate.
+    private void CreateFrontDetails(Transform container, DeviceData device, float centerY, int heightInUnits)
+    {
+        float plateWidth = 0.05f;
+        float plateHeight = heightInUnits * UnitHeight - UnitHeight * 0.1f - 0.006f;
+        float plateX = DeviceWidth * 0.5f - plateWidth * 0.5f;       // flush with the left and right edge
+        float plateDepth = 0.003f;
+        float plateZ = DeviceDepth * 0.5f + plateDepth * 0.5f;       // sits on the front face of the box
+        Material plateMaterial = frameMaterial != null ? frameMaterial : occupiedMaterial;
+
+        CreateDecorBox("EndPlateLeft", container, new Vector3(-plateX, centerY, plateZ), new Vector3(plateWidth, plateHeight, plateDepth), plateMaterial);
+        CreateDecorBox("EndPlateRight", container, new Vector3(plateX, centerY, plateZ), new Vector3(plateWidth, plateHeight, plateDepth), plateMaterial);
+
+        if (heightInUnits < 2) return;   // a 1U device is too flat for slits
+
+        // Slits use a darker shade of the device color, so they read as a grille on the dark plate.
+        Color shade = new Color(device.color.r * 0.6f, device.color.g * 0.6f, device.color.b * 0.6f, 1f);
+        Material slitMaterial = new Material(occupiedMaterial);
+        slitMaterial.color = shade;
+
+        float slitZ = DeviceDepth * 0.5f + plateDepth + 0.0005f;
+        for (int i = -1; i <= 1; i++)
+        {
+            float y = centerY + i * 0.012f;
+            CreateDecorBox("SlitLeft", container, new Vector3(-plateX, y, slitZ), new Vector3(0.03f, 0.004f, 0.001f), slitMaterial);
+            CreateDecorBox("SlitRight", container, new Vector3(plateX, y, slitZ), new Vector3(0.03f, 0.004f, 0.001f), slitMaterial);
+        }
+    }
+
+    // A decoration cube. Its collider is removed so it never catches taps meant for devices and screws.
+    private static void CreateDecorBox(string boxName, Transform parent, Vector3 position, Vector3 size, Material material)
+    {
+        GameObject box = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        box.name = boxName;
+        box.transform.SetParent(parent, false);
+        box.transform.localPosition = position;
+        box.transform.localScale = size;
+        Destroy(box.GetComponent<Collider>());
+        box.GetComponent<Renderer>().sharedMaterial = material;
+    }
+
     private void CreatePowerLed(InstalledDevice device)
     {
-        Vector3 position = new Vector3(0.18f, device.transform.localPosition.y, DeviceDepth * 0.5f + 0.003f);
+        Vector3 position = new Vector3(0.17f, device.transform.localPosition.y, DeviceDepth * 0.5f + 0.003f);
         GameObject led = CreateDisc("PowerLed", device.transform.parent, position, 0.012f, powerLedMaterial);
 
         // The LED is only decoration, it must not catch taps.
@@ -302,13 +354,10 @@ public class Rack : MonoBehaviour
     private void CreateFrame()
     {
         float height = baseHeight + UnitCount * UnitHeight + 0.02f;
-        float railWidth = 0.03f;
-        float railX = DeviceWidth * 0.5f + railWidth * 0.5f + 0.005f;   // just outside the devices
-        float depth = 0.28f;
 
-        CreateFrameBar("RailLeft", new Vector3(-railX, height * 0.5f, 0f), new Vector3(railWidth, height, depth));
-        CreateFrameBar("RailRight", new Vector3(railX, height * 0.5f, 0f), new Vector3(railWidth, height, depth));
-        CreateFrameBar("TopCap", new Vector3(0f, height, 0f), new Vector3(DeviceWidth + railWidth * 2f + 0.01f, 0.02f, depth));
+        CreateFrameBar("RailLeft", new Vector3(-RailX, height * 0.5f, 0f), new Vector3(RailWidth, height, RailDepth));
+        CreateFrameBar("RailRight", new Vector3(RailX, height * 0.5f, 0f), new Vector3(RailWidth, height, RailDepth));
+        CreateFrameBar("TopCap", new Vector3(0f, height, 0f), new Vector3(DeviceWidth + RailWidth * 2f + 0.01f, 0.02f, RailDepth));
     }
 
     private void CreateFrameBar(string barName, Vector3 position, Vector3 size)
@@ -345,18 +394,29 @@ public class Rack : MonoBehaviour
         return labelObject;
     }
 
+    // The unit number on the front face of both side rails, like on a real rack.
+    // On the front of the rail nothing can hide it, whether the unit is free or occupied.
     private void CreateLabel(int unitNumber, float y)
     {
-        GameObject labelObject = new GameObject("Label_U" + unitNumber);
+        CreateRailNumber("RailNumberLeft_U" + unitNumber, unitNumber, new Vector3(-RailX, y, RailDepth * 0.5f + 0.002f));
+        CreateRailNumber("RailNumberRight_U" + unitNumber, unitNumber, new Vector3(RailX, y, RailDepth * 0.5f + 0.002f));
+    }
+
+    private void CreateRailNumber(string objectName, int unitNumber, Vector3 position)
+    {
+        GameObject labelObject = new GameObject(objectName);
         labelObject.transform.SetParent(transform, false);
-        labelObject.transform.localPosition = new Vector3(0.29f, y, 0f);
+        labelObject.transform.localPosition = position;
         labelObject.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
 
         TextMeshPro label = labelObject.AddComponent<TextMeshPro>();
-        label.text = "U" + unitNumber;
-        label.fontSize = labelFontSize;
+        label.text = "<b>" + unitNumber + "</b>";
+        label.rectTransform.sizeDelta = new Vector2(RailWidth * 0.9f, UnitHeight * 0.8f);
+        label.enableAutoSizing = true;
+        label.fontSizeMin = 0.05f;
+        label.fontSizeMax = labelFontSize;
         label.alignment = TextAlignmentOptions.Center;
         label.textWrappingMode = TextWrappingModes.NoWrap;
-        label.color = Color.white;
+        label.color = new Color(0.72f, 0.78f, 0.88f, 1f);
     }
 }
