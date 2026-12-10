@@ -108,8 +108,8 @@ The development is documented milestone by milestone in [PROGRESS.md](PROGRESS.m
 
 ## Team
 
-- Meichtry Micha
 - Bregy Noah
+- Meichtry Micha
 
 Module 65-51 Interactive Technologies, HES-SO School of Management, Sierre, 2026.
 
