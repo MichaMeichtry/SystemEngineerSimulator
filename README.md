@@ -16,6 +16,8 @@ Made for the module **65-51 Interactive Technologies** at HES-SO, School of Mana
 
 **Version 1.0 for Android (APK, about 37 MB):** [SystemEngineerSimulator-v1.0.apk](https://github.com/MichaMeichtry/SystemEngineerSimulator/releases/download/v1.0/SystemEngineerSimulator-v1.0.apk)
 
+**Promo video (68 s):** [SystemEngineerSimulator_Promo.mp4](Docs/Videos/SystemEngineerSimulator_Promo.mp4). The final presentation is in [Docs/Presentation](Docs/Presentation).
+
 All files of the release are on the [release page](https://github.com/MichaMeichtry/SystemEngineerSimulator/releases/tag/v1.0). The step-by-step installation is in [DEPLOYMENT.md](DEPLOYMENT.md). It also explains the Google Play Protect warning you will see, because the app is installed by hand and not from the Play Store.
 
 ## How to play
@@ -85,7 +87,8 @@ Assets/
   Data/Orders/          order definitions (ScriptableObjects)
   Materials/            screws, units, LEDs
 Docs/Screenshots/       screenshots for README and DEPLOYMENT.md
-Docs/Videos/            one short demo video per milestone
+Docs/Videos/            one short demo video per milestone and the promo video
+Docs/Presentation/      final presentation (PPTX and PDF)
 DEPLOYMENT.md           how the APK is built and installed
 PROGRESS.md             progress log with milestone table and evidence
 ```
